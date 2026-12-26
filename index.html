@@ -403,8 +403,30 @@
       </div>
 
       <div id="paymentsMembersCard" class="card">
-        <h2>Плаќања на чланарина (избран месец)</h2>
-        <div id="paymentsMembersList"></div>
+        <div class="between">
+          <h2>Плаќања на чланарина (избран месец)</h2>
+          <select id="payGroupFilter" style="width:auto;" onchange="renderPayments()">
+            <option value="all">Сите групи</option>
+            <option value="Возрасни">Возрасни</option>
+            <option value="Деца">Деца</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="payAdultsCard" class="card">
+        <div class="between">
+          <h2>Возрасни — чланарини</h2>
+          <span id="payAdultsBadge" class="badge">0 / 0</span>
+        </div>
+        <div id="payAdultsList" class="mt"></div>
+      </div>
+
+      <div id="payKidsCard" class="card">
+        <div class="between">
+          <h2>Деца — чланарини</h2>
+          <span id="payKidsBadge" class="badge">0 / 0</span>
+        </div>
+        <div id="payKidsList" class="mt"></div>
       </div>
 
       <div id="extraIncomeCard" class="card">
@@ -891,25 +913,18 @@
       return { adultsIncome, kidsIncome, extraIncome, income, expenses, profit: income - expenses };
     }
 
-    function renderPayments() {
-      const monthEl = document.getElementById('finMonth');
-      if (!monthEl.value) monthEl.value = currentMonthISO();
-      const month = monthEl.value;
-      const t = getMonthTotals(month);
-
-      document.getElementById('finStats').innerHTML = `
-        <div class="stat-box"><div class="stat-label">Приходи — Возрасни</div><div class="stat-val green">${fmtMoney(t.adultsIncome)}</div></div>
-        <div class="stat-box"><div class="stat-label">Приходи — Деца</div><div class="stat-val green">${fmtMoney(t.kidsIncome)}</div></div>
-        <div class="stat-box"><div class="stat-label">Дополнителни приходи</div><div class="stat-val green">${fmtMoney(t.extraIncome)}</div></div>
-        <div class="stat-box"><div class="stat-label">Вкупен приход</div><div class="stat-val green">${fmtMoney(t.income)}</div></div>
-        <div class="stat-box"><div class="stat-label">Вкупно расходи</div><div class="stat-val red">${fmtMoney(t.expenses)}</div></div>
-        <div class="stat-box"><div class="stat-label">Профит (Нето)</div><div class="stat-val ${t.profit >= 0 ? 'blue' : 'red'}">${fmtMoney(t.profit)}</div></div>
-      `;
-
-      const pList = document.getElementById('paymentsMembersList');
-      const sorted = getSortedMembers();
-      pList.innerHTML = sorted.length ? sorted.map(m => {
+    function renderPaymentsGroup(list, month, targetId, badgeId) {
+      const wrap = document.getElementById(targetId);
+      const badge = document.getElementById(badgeId);
+      if (!list.length) {
+        if (badge) badge.textContent = '0 / 0';
+        wrap.innerHTML = '<div class="muted">Нема членови за наплата.</div>';
+        return;
+      }
+      let paidCount = 0;
+      wrap.innerHTML = list.map(m => {
         const paid = db.payments.find(p => p.memberId === m.id && p.month === month);
+        if (paid) paidCount++;
         const isPaused = normalizeStatus(m.status) === 'paused';
         return `
           <div class="list-item ${isPaused ? 'paused' : ''}">
@@ -926,7 +941,34 @@
             </button>
           </div>
         `;
-      }).join('') : '<div class="muted">Нема членови за наплата.</div>';
+      }).join('');
+      if (badge) badge.textContent = `${paidCount} / ${list.length}`;
+    }
+
+    function renderPayments() {
+      const monthEl = document.getElementById('finMonth');
+      if (!monthEl.value) monthEl.value = currentMonthISO();
+      const month = monthEl.value;
+      const t = getMonthTotals(month);
+
+      document.getElementById('finStats').innerHTML = `
+        <div class="stat-box"><div class="stat-label">Приходи — Возрасни</div><div class="stat-val green">${fmtMoney(t.adultsIncome)}</div></div>
+        <div class="stat-box"><div class="stat-label">Приходи — Деца</div><div class="stat-val green">${fmtMoney(t.kidsIncome)}</div></div>
+        <div class="stat-box"><div class="stat-label">Дополнителни приходи</div><div class="stat-val green">${fmtMoney(t.extraIncome)}</div></div>
+        <div class="stat-box"><div class="stat-label">Вкупен приход</div><div class="stat-val green">${fmtMoney(t.income)}</div></div>
+        <div class="stat-box"><div class="stat-label">Вкупно расходи</div><div class="stat-val red">${fmtMoney(t.expenses)}</div></div>
+        <div class="stat-box"><div class="stat-label">Профит (Нето)</div><div class="stat-val ${t.profit >= 0 ? 'blue' : 'red'}">${fmtMoney(t.profit)}</div></div>
+      `;
+
+      const payGroupFilter = document.getElementById('payGroupFilter').value;
+      const adults = getSortedMembers(m => normalizeGroup(m.group) === 'Возрасни');
+      const kids = getSortedMembers(m => normalizeGroup(m.group) === 'Деца');
+
+      document.getElementById('payAdultsCard').classList.toggle('hidden', payGroupFilter === 'Деца');
+      document.getElementById('payKidsCard').classList.toggle('hidden', payGroupFilter === 'Возрасни');
+
+      renderPaymentsGroup(adults, month, 'payAdultsList', 'payAdultsBadge');
+      renderPaymentsGroup(kids, month, 'payKidsList', 'payKidsBadge');
 
       const incList = document.getElementById('extraIncomeList');
       const monthInc = (db.extraIncome || []).filter(i => (i.month || String(i.date || '').slice(0, 7)) === month);
