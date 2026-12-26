@@ -41,11 +41,7 @@
       align-items: center;
       justify-content: space-between;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-badge {
       width: 34px;
       height: 34px;
@@ -57,20 +53,9 @@
       font-size: 14px;
       letter-spacing: 0.5px;
     }
-    .brand h1 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-    }
-    .brand p {
-      margin: 0;
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .header-actions {
-      display: flex;
-      gap: 8px;
-    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .brand p { margin: 0; font-size: 11px; color: var(--muted); }
+    .header-actions { display: flex; gap: 8px; }
     .nav-tabs {
       display: flex;
       gap: 6px;
@@ -92,16 +77,8 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    main {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 16px;
-    }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    main { max-width: 980px; margin: 0 auto; padding: 16px; }
     .section { display: none; }
     .section.active { display: block; }
     .card {
@@ -111,10 +88,7 @@
       padding: 16px;
       margin-bottom: 14px;
     }
-    .card h2 {
-      margin: 0 0 12px 0;
-      font-size: 16px;
-    }
+    .card h2 { margin: 0 0 12px 0; font-size: 16px; }
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -127,15 +101,8 @@
       border-radius: 12px;
       padding: 12px;
     }
-    .stat-label {
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .stat-val {
-      font-size: 20px;
-      font-weight: 700;
-      margin-top: 4px;
-    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 20px; font-weight: 700; margin-top: 4px; }
     .stat-val.green { color: var(--accent-2); }
     .stat-val.red { color: var(--danger); }
     .stat-val.amber { color: var(--warn); }
@@ -145,12 +112,7 @@
       grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 10px;
     }
-    label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
       width: 100%;
       background: var(--bg);
@@ -161,9 +123,7 @@
       font-size: 14px;
       outline: none;
     }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
     button {
       border: none;
       border-radius: 10px;
@@ -174,27 +134,12 @@
       color: #fff;
       background: var(--accent);
     }
-    button.secondary {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
+    button.secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
     button.success { background: var(--accent-2); }
     button.danger { background: var(--danger); }
     button.small { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .between {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .list-item {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -207,6 +152,7 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+    .member-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -219,25 +165,47 @@
     .badge.paid { background: rgba(34, 197, 94, 0.18); color: var(--accent-2); }
     .badge.unpaid { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
     .badge.guest { background: rgba(245, 158, 11, 0.18); color: var(--warn); }
+
+    /* Симбол за BJJ појас и цртички */
+    .belt-chip {
+      display: inline-flex;
+      align-items: stretch;
+      height: 16px;
+      min-width: 68px;
+      border-radius: 3px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      vertical-align: middle;
+    }
+    .belt-body { flex: 1 1 auto; min-width: 34px; }
+    .belt-bar {
+      width: 24px;
+      background: #111318;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 0 3px;
+    }
+    .belt-stripe {
+      width: 2.5px;
+      height: 12px;
+      border-radius: 1px;
+      background: #f8fafc;
+    }
+    .belt-white .belt-body { background: #f1f5f9; }
+    .belt-blue .belt-body { background: #2563eb; }
+    .belt-purple .belt-body { background: #7c3aed; }
+    .belt-brown .belt-body { background: #78350f; }
+    .belt-black .belt-body { background: #0f172a; }
+    .belt-black .belt-bar { background: #991b1b; }
+
     .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    th, td {
-      text-align: left;
-      padding: 9px 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    th {
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .chart-wrap {
-      overflow-x: auto;
-      padding-top: 8px;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .chart-wrap { overflow-x: auto; padding-top: 8px; }
     .bar-chart {
       display: flex;
       align-items: flex-end;
@@ -246,18 +214,8 @@
       padding: 22px 6px 6px 6px;
       border-bottom: 1px solid var(--border);
     }
-    .bar-col {
-      flex: 1 0 22px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-    .bar-val {
-      font-size: 10px;
-      color: var(--muted);
-      min-height: 13px;
-    }
+    .bar-col { flex: 1 0 22px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .bar-val { font-size: 10px; color: var(--muted); min-height: 13px; }
     .bar {
       width: 100%;
       max-width: 24px;
@@ -266,19 +224,12 @@
       min-height: 3px;
       transition: height 0.25s ease;
     }
-    .bar.zero {
-      background: var(--border);
-      opacity: 0.35;
-    }
-    .bar-lbl {
-      font-size: 10px;
-      color: var(--muted);
-    }
+    .bar.zero { background: var(--border); opacity: 0.35; }
+    .bar-lbl { font-size: 10px; color: var(--muted); }
     .muted { color: var(--muted); font-size: 12px; }
     .hidden { display: none; }
     .mt { margin-top: 12px; }
 
-    /* Модал за промена на член */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -327,7 +278,6 @@
   </nav>
 
   <main>
-    <!-- ПРЕГЛЕД -->
     <section id="dashboard" class="section active">
       <div class="stats-grid" id="dashStats"></div>
       <div class="card">
@@ -336,7 +286,6 @@
       </div>
     </section>
 
-    <!-- ЧЛЕНОВИ -->
     <section id="members" class="section">
       <div class="card">
         <h2>Додај нов член</h2>
@@ -377,9 +326,7 @@
             <input id="mFee" type="number" value="2000" />
           </div>
         </div>
-        <div class="mt">
-          <button onclick="addMember()">+ Додај член</button>
-        </div>
+        <div class="mt"><button onclick="addMember()">+ Додај член</button></div>
       </div>
 
       <div class="card">
@@ -391,7 +338,6 @@
       </div>
     </section>
 
-    <!-- ЧЛАНАРИНИ, РАСХОДИ И ПРОФИТ -->
     <section id="payments" class="section">
       <div class="card">
         <div class="between">
@@ -400,12 +346,10 @@
         </div>
         <div class="stats-grid mt" id="finStats"></div>
       </div>
-
       <div class="card">
         <h2>Плаќања на чланарина (избран месец)</h2>
         <div id="paymentsMembersList"></div>
       </div>
-
       <div class="card">
         <h2>Додај расход</h2>
         <div class="form-grid">
@@ -433,12 +377,9 @@
             <input id="eDate" type="date" />
           </div>
         </div>
-        <div class="mt">
-          <button onclick="addExpense()">+ Додај расход</button>
-        </div>
+        <div class="mt"><button onclick="addExpense()">+ Додај расход</button></div>
         <div id="expensesList" class="mt"></div>
       </div>
-
       <div class="card">
         <h2>Месечен биланс (Приходи / Расходи / Профит)</h2>
         <div class="table-wrap">
@@ -457,7 +398,6 @@
       </div>
     </section>
 
-    <!-- ПРИСУСТВО -->
     <section id="attendance" class="section">
       <div class="card">
         <div class="between">
@@ -470,20 +410,16 @@
         </div>
         <div id="attendanceList" class="mt"></div>
       </div>
-
       <div class="card">
         <div class="between">
           <h2>Chart за присуство — изминат месец</h2>
           <span id="chartMonthLabel" class="badge"></span>
         </div>
         <div class="stats-grid mt" id="attChartStats"></div>
-        <div class="chart-wrap">
-          <div class="bar-chart" id="attChart"></div>
-        </div>
+        <div class="chart-wrap"><div class="bar-chart" id="attChart"></div></div>
       </div>
     </section>
 
-    <!-- ТРЕНИНЗИ И ТЕХНИКИ -->
     <section id="journal" class="section">
       <div class="card">
         <h2>Забележи тренинг / техника</h2>
@@ -501,9 +437,7 @@
           <label>Белешки</label>
           <textarea id="jNotes" rows="3" placeholder="Детали, рунди, детали за техниката..."></textarea>
         </div>
-        <div class="mt">
-          <button onclick="addJournal()">+ Зачувај запис</button>
-        </div>
+        <div class="mt"><button onclick="addJournal()">+ Зачувај запис</button></div>
       </div>
       <div class="card">
         <h2>Историја на тренинзи</h2>
@@ -512,7 +446,6 @@
     </section>
   </main>
 
-  <!-- МОДАЛ ЗА ПРОМЕНА НА ЧЛЕН -->
   <div id="editMemberModal" class="modal-backdrop" onclick="if(event.target===this) closeEditMember()">
     <div class="modal">
       <h2>Промени податоци за член</h2>
@@ -564,444 +497,8 @@
   <script>
     const STORAGE_KEY = 'flow_bjj_data_v1';
 
-    function todayISO() {
-      const d = new Date();
-      return d.toISOString().slice(0, 10);
-    }
-    function currentMonthISO() {
-      return todayISO().slice(0, 7);
-    }
+    function todayISO() { return new Date().toISOString().slice(0, 10); }
+    function currentMonthISO() { return todayISO().slice(0, 7); }
     function previousMonthISO() {
       const d = new Date();
-      d.setDate(1);
-      d.setMonth(d.getMonth() - 1);
-      return d.toISOString().slice(0, 7);
-    }
-    function fmtMoney(n) {
-      return Number(n || 0).toLocaleString('mk-MK') + ' ден.';
-    }
-
-    function loadData() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        return { members: [], payments: [], attendance: {}, journal: [], expenses: [] };
-      }
-      try {
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.members)) parsed.members = [];
-        if (!Array.isArray(parsed.payments)) parsed.payments = [];
-        if (!parsed.attendance || typeof parsed.attendance !== 'object') parsed.attendance = {};
-        if (!Array.isArray(parsed.journal)) parsed.journal = [];
-        if (!Array.isArray(parsed.expenses)) parsed.expenses = [];
-        return parsed;
-      } catch {
-        return { members: [], payments: [], attendance: {}, journal: [], expenses: [] };
-      }
-    }
-
-    let db = loadData();
-    function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    }
-
-    function switchTab(id, btn) {
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      if (btn) btn.classList.add('active');
-      renderAll();
-    }
-
-    // ---- ЧЛЕНОВИ ----
-    function addMember() {
-      const name = document.getElementById('mName').value.trim();
-      if (!name) return alert('Внеси име и презиме.');
-      db.members.push({
-        id: 'm_' + Date.now(),
-        name,
-        group: document.getElementById('mGroup').value,
-        belt: document.getElementById('mBelt').value,
-        stripes: Number(document.getElementById('mStripes').value) || 0,
-        fee: Number(document.getElementById('mFee').value) || 2000
-      });
-      document.getElementById('mName').value = '';
-      saveData();
-      renderAll();
-    }
-
-    function openEditMember(id) {
-      const m = db.members.find(x => x.id === id);
-      if (!m) return;
-      document.getElementById('editMId').value = m.id;
-      document.getElementById('editMName').value = m.name;
-      document.getElementById('editMGroup').value = m.group || 'Возрасни';
-      document.getElementById('editMBelt').value = m.belt || 'Бел';
-      document.getElementById('editMStripes').value = String(m.stripes ?? 0);
-      document.getElementById('editMFee').value = m.fee ?? 2000;
-      document.getElementById('editMemberModal').classList.add('open');
-    }
-
-    function closeEditMember() {
-      document.getElementById('editMemberModal').classList.remove('open');
-    }
-
-    function saveEditMember() {
-      const id = document.getElementById('editMId').value;
-      const name = document.getElementById('editMName').value.trim();
-      if (!name) return alert('Внеси име и презиме.');
-      const m = db.members.find(x => x.id === id);
-      if (!m) return;
-      m.name = name;
-      m.group = document.getElementById('editMGroup').value;
-      m.belt = document.getElementById('editMBelt').value;
-      m.stripes = Number(document.getElementById('editMStripes').value) || 0;
-      m.fee = Number(document.getElementById('editMFee').value) || 0;
-      saveData();
-      closeEditMember();
-      renderAll();
-    }
-
-    function deleteMember(id) {
-      if (!confirm('Да го избришам членот?')) return;
-      db.members = db.members.filter(m => m.id !== id);
-      saveData();
-      renderAll();
-    }
-
-    function renderMembers() {
-      const q = (document.getElementById('mSearch').value || '').toLowerCase();
-      const wrap = document.getElementById('membersList');
-      const list = db.members.filter(m => m.name.toLowerCase().includes(q));
-      if (!list.length) {
-        wrap.innerHTML = '<div class="muted">Нема внесено членови.</div>';
-        return;
-      }
-      wrap.innerHTML = list.map(m => `
-        <div class="list-item">
-          <div>
-            <strong>${m.name}</strong>
-            <div class="muted">${m.group} • ${m.belt} појас (${m.stripes} ленти) • ${fmtMoney(m.fee)}</div>
-          </div>
-          <div class="row">
-            <button class="secondary small" onclick="openEditMember('${m.id}')">Промени</button>
-            <button class="danger small" onclick="deleteMember('${m.id}')">Избриши</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    // ---- ЧЛАНАРИНИ, РАСХОДИ И ПРОФИТ ----
-    function togglePayment(memberId, month, amount) {
-      const idx = db.payments.findIndex(p => p.memberId === memberId && p.month === month);
-      if (idx >= 0) {
-        db.payments.splice(idx, 1);
-      } else {
-        db.payments.push({ id: 'p_' + Date.now(), memberId, month, amount: Number(amount) || 0, date: todayISO() });
-      }
-      saveData();
-      renderAll();
-    }
-
-    function addExpense() {
-      const month = document.getElementById('finMonth').value || currentMonthISO();
-      const category = document.getElementById('eCategory').value;
-      const desc = document.getElementById('eDesc').value.trim() || category;
-      const amount = Number(document.getElementById('eAmount').value);
-      const date = document.getElementById('eDate').value || (month + '-01');
-      if (!amount || amount <= 0) return alert('Внеси валиден износ.');
-      db.expenses.push({ id: 'e_' + Date.now(), month: date.slice(0, 7), date, category, desc, amount });
-      document.getElementById('eDesc').value = '';
-      document.getElementById('eAmount').value = '';
-      saveData();
-      renderAll();
-    }
-
-    function deleteExpense(id) {
-      db.expenses = db.expenses.filter(e => e.id !== id);
-      saveData();
-      renderAll();
-    }
-
-    function getMonthTotals(month) {
-      const income = db.payments.filter(p => p.month === month).reduce((s, p) => s + Number(p.amount || 0), 0);
-      const expenses = db.expenses.filter(e => (e.month || (e.date || '').slice(0, 7)) === month).reduce((s, e) => s + Number(e.amount || 0), 0);
-      return { income, expenses, profit: income - expenses };
-    }
-
-    function renderPayments() {
-      const monthEl = document.getElementById('finMonth');
-      if (!monthEl.value) monthEl.value = currentMonthISO();
-      const month = monthEl.value;
-      const { income, expenses, profit } = getMonthTotals(month);
-
-      document.getElementById('finStats').innerHTML = `
-        <div class="stat-box"><div class="stat-label">Вкупно приходи</div><div class="stat-val green">${fmtMoney(income)}</div></div>
-        <div class="stat-box"><div class="stat-label">Вкупно расходи</div><div class="stat-val red">${fmtMoney(expenses)}</div></div>
-        <div class="stat-box"><div class="stat-label">Профит (Нето)</div><div class="stat-val ${profit >= 0 ? 'blue' : 'red'}">${fmtMoney(profit)}</div></div>
-      `;
-
-      const pList = document.getElementById('paymentsMembersList');
-      if (!db.members.length) {
-        pList.innerHTML = '<div class="muted">Нема членови за наплата.</div>';
-      } else {
-        pList.innerHTML = db.members.map(m => {
-          const paid = db.payments.find(p => p.memberId === m.id && p.month === month);
-          return `
-            <div class="list-item">
-              <div>
-                <strong>${m.name}</strong>
-                <div class="muted">${fmtMoney(m.fee)} ${paid ? '<span class="badge paid">Платено</span>' : '<span class="badge unpaid">Неплатено</span>'}</div>
-              </div>
-              <button class="${paid ? 'secondary' : 'success'} small" onclick="togglePayment('${m.id}','${month}',${m.fee})">
-                ${paid ? 'Означи неплатено' : 'Означи платено'}
-              </button>
-            </div>
-          `;
-        }).join('');
-      }
-
-      const expList = document.getElementById('expensesList');
-      const monthExp = db.expenses.filter(e => (e.month || (e.date || '').slice(0, 7)) === month);
-      if (!monthExp.length) {
-        expList.innerHTML = '<div class="muted">Нема внесено расходи за овој месец.</div>';
-      } else {
-        expList.innerHTML = monthExp.map(e => `
-          <div class="list-item">
-            <div>
-              <strong>${e.desc}</strong>
-              <div class="muted">${e.category} • ${e.date}</div>
-            </div>
-            <div class="row">
-              <strong>${fmtMoney(e.amount)}</strong>
-              <button class="danger small" onclick="deleteExpense('${e.id}')">Избриши</button>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      const monthsSet = new Set([month, currentMonthISO(), previousMonthISO()]);
-      db.payments.forEach(p => { if (p.month) monthsSet.add(p.month); });
-      db.expenses.forEach(e => { const m = e.month || (e.date || '').slice(0, 7); if (m) monthsSet.add(m); });
-      const months = Array.from(monthsSet).sort().reverse();
-
-      document.getElementById('monthlyProfitTable').innerHTML = months.map(m => {
-        const t = getMonthTotals(m);
-        return `
-          <tr>
-            <td><strong>${m}</strong></td>
-            <td style="color:var(--accent-2);">${fmtMoney(t.income)}</td>
-            <td style="color:var(--danger);">${fmtMoney(t.expenses)}</td>
-            <td style="color:${t.profit >= 0 ? 'var(--accent)' : 'var(--danger)'};font-weight:700;">${fmtMoney(t.profit)}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    // ---- ПРИСУСТВО + CHART ----
-    function toggleAttendance(date, id) {
-      if (!db.attendance[date]) db.attendance[date] = [];
-      const arr = db.attendance[date];
-      const idx = arr.indexOf(id);
-      if (idx >= 0) arr.splice(idx, 1);
-      else arr.push(id);
-      saveData();
-      renderAttendance();
-      renderDashboard();
-    }
-
-    function addGuestAttendance() {
-      const date = document.getElementById('attDate').value || todayISO();
-      const name = document.getElementById('guestName').value.trim();
-      if (!name) return;
-      if (!db.attendance[date]) db.attendance[date] = [];
-      db.attendance[date].push('guest:' + name);
-      document.getElementById('guestName').value = '';
-      saveData();
-      renderAttendance();
-      renderDashboard();
-    }
-
-    function renderAttendance() {
-      const dateEl = document.getElementById('attDate');
-      if (!dateEl.value) dateEl.value = todayISO();
-      const date = dateEl.value;
-      const present = db.attendance[date] || [];
-
-      let html = '';
-      if (!db.members.length) {
-        html += '<div class="muted">Нема внесено членови.</div>';
-      } else {
-        html += db.members.map(m => {
-          const isIn = present.includes(m.id);
-          return `
-            <div class="list-item">
-              <div><strong>${m.name}</strong> <span class="muted">(${m.group})</span></div>
-              <button class="${isIn ? 'success' : 'secondary'} small" onclick="toggleAttendance('${date}','${m.id}')">
-                ${isIn ? 'Присутен ✓' : 'Означи'}
-              </button>
-            </div>
-          `;
-        }).join('');
-      }
-
-      const guests = present.filter(x => x.startsWith('guest:'));
-      guests.forEach(g => {
-        const gName = g.replace('guest:', '');
-        html += `
-          <div class="list-item">
-            <div><strong>${gName}</strong> <span class="badge guest">Гостин</span></div>
-            <button class="danger small" onclick="toggleAttendance('${date}','${g}')">Тргни</button>
-          </div>
-        `;
-      });
-
-      document.getElementById('attendanceList').innerHTML = html;
-      renderAttendanceChart();
-    }
-
-    function renderAttendanceChart() {
-      const prevMonth = previousMonthISO();
-      document.getElementById('chartMonthLabel').textContent = prevMonth;
-      const [year, month] = prevMonth.split('-').map(Number);
-      const daysInMonth = new Date(year, month, 0).getDate();
-
-      let total = 0;
-      let activeDays = 0;
-      let maxCount = 0;
-      let maxDay = '-';
-      const bars = [];
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dd = String(d).padStart(2, '0');
-        const key = `${prevMonth}-${dd}`;
-        const count = (db.attendance[key] || []).length;
-        total += count;
-        if (count > 0) activeDays++;
-        if (count > maxCount) {
-          maxCount = count;
-          maxDay = `${dd}.${String(month).padStart(2, '0')}`;
-        }
-        bars.push({ day: dd, count });
-      }
-
-      const avg = activeDays ? (total / activeDays).toFixed(1) : '0';
-      document.getElementById('attChartStats').innerHTML = `
-        <div class="stat-box"><div class="stat-label">Вкупно присуства</div><div class="stat-val blue">${total}</div></div>
-        <div class="stat-box"><div class="stat-label">Просек по тренинг</div><div class="stat-val">${avg}</div></div>
-        <div class="stat-box"><div class="stat-label">Најпосетен ден</div><div class="stat-val green">${maxCount ? maxDay + ' (' + maxCount + ')' : '-'}</div></div>
-      `;
-
-      const scaleMax = Math.max(maxCount, 1);
-      document.getElementById('attChart').innerHTML = bars.map(b => {
-        const h = b.count === 0 ? 4 : Math.max(12, Math.round((b.count / scaleMax) * 130));
-        return `
-          <div class="bar-col">
-            <div class="bar-val">${b.count || ''}</div>
-            <div class="bar ${b.count === 0 ? 'zero' : ''}" style="height:${h}px"></div>
-            <div class="bar-lbl">${b.day}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // ---- ТРЕНИНЗИ И ТЕХНИКИ ----
-    function addJournal() {
-      const title = document.getElementById('jTitle').value.trim();
-      if (!title) return alert('Внеси наслов.');
-      db.journal.unshift({
-        id: 'j_' + Date.now(),
-        date: document.getElementById('jDate').value || todayISO(),
-        title,
-        notes: document.getElementById('jNotes').value.trim()
-      });
-      document.getElementById('jTitle').value = '';
-      document.getElementById('jNotes').value = '';
-      saveData();
-      renderJournal();
-    }
-
-    function deleteJournal(id) {
-      db.journal = db.journal.filter(j => j.id !== id);
-      saveData();
-      renderJournal();
-    }
-
-    function renderJournal() {
-      const wrap = document.getElementById('journalList');
-      if (!db.journal.length) {
-        wrap.innerHTML = '<div class="muted">Нема записи во дневникот.</div>';
-        return;
-      }
-      wrap.innerHTML = db.journal.map(j => `
-        <div class="list-item" style="align-items:flex-start;">
-          <div>
-            <strong>${j.title}</strong>
-            <div class="muted">${j.date}</div>
-            ${j.notes ? `<div style="margin-top:4px;font-size:13px;">${j.notes}</div>` : ''}
-          </div>
-          <button class="danger small" onclick="deleteJournal('${j.id}')">Избриши</button>
-        </div>
-      `).join('');
-    }
-
-    // ---- ПРЕГЛЕД ----
-    function renderDashboard() {
-      const month = currentMonthISO();
-      const { income, expenses, profit } = getMonthTotals(month);
-      const todayCount = (db.attendance[todayISO()] || []).length;
-
-      document.getElementById('dashStats').innerHTML = `
-        <div class="stat-box"><div class="stat-label">Вкупно членови</div><div class="stat-val">${db.members.length}</div></div>
-        <div class="stat-box"><div class="stat-label">Денес присутни</div><div class="stat-val amber">${todayCount}</div></div>
-        <div class="stat-box"><div class="stat-label">Приходи (${month})</div><div class="stat-val green">${fmtMoney(income)}</div></div>
-        <div class="stat-box"><div class="stat-label">Профит (${month})</div><div class="stat-val ${profit >= 0 ? 'blue' : 'red'}">${fmtMoney(profit)}</div></div>
-      `;
-
-      document.getElementById('dashMonthSummary').textContent =
-        `За ${month}: приходи ${fmtMoney(income)}, расходи ${fmtMoney(expenses)}, нето профит ${fmtMoney(profit)}.`;
-    }
-
-    // ---- JSON БЕКАП ----
-    function exportData() {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `flow-jiu-jitsu-backup-${todayISO()}.json`;
-      a.click();
-    }
-
-    function importData(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (!Array.isArray(parsed.expenses)) parsed.expenses = [];
-          db = parsed;
-          saveData();
-          renderAll();
-          alert('Податоците се успешно увезени.');
-        } catch {
-          alert('Невалиден JSON фајл.');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function renderAll() {
-      renderDashboard();
-      renderMembers();
-      renderPayments();
-      renderAttendance();
-      renderJournal();
-    }
-
-    document.getElementById('jDate').value = todayISO();
-    document.getElementById('eDate').value = todayISO();
-    document.getElementById('attDate').value = todayISO();
-    document.getElementById('finMonth').value = currentMonthISO();
-    renderAll();
-  </script>
-</body>
-</html>
+      d.set
