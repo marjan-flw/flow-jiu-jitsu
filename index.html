@@ -19,6 +19,7 @@
       --radius: 14px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -87,8 +88,26 @@
       border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 14px;
+      scroll-margin-top: 132px;
     }
     .card h2 { margin: 0 0 12px 0; font-size: 16px; }
+    .jump-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .jump-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .jump-btn:hover { border-color: var(--accent); color: #fff; }
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -336,6 +355,11 @@
         <div class="between">
           <h2>Филтри (подредени по појас)</h2>
           <div class="row">
+            <select id="mGroupFilter" style="width:auto;" onchange="renderMembers()">
+              <option value="all">Сите групи</option>
+              <option value="Возрасни">Возрасни</option>
+              <option value="Деца">Деца</option>
+            </select>
             <select id="mStatusFilter" style="width:auto;" onchange="renderMembers()">
               <option value="all">Сите статуси</option>
               <option value="active">Активни</option>
@@ -346,7 +370,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div id="adultsCard" class="card">
         <div class="between">
           <h2>Возрасни</h2>
           <span id="adultsCountBadge" class="badge">0</span>
@@ -354,7 +378,7 @@
         <div id="adultsMembersList" class="mt"></div>
       </div>
 
-      <div class="card">
+      <div id="kidsCard" class="card">
         <div class="between">
           <h2>Деца</h2>
           <span id="kidsCountBadge" class="badge">0</span>
@@ -369,13 +393,42 @@
           <h2>Финансии по месец</h2>
           <input type="month" id="finMonth" style="max-width:170px;" onchange="renderPayments()" />
         </div>
+        <div class="jump-bar mt">
+          <button type="button" class="jump-btn" onclick="jumpTo('paymentsMembersCard')">Плаќања</button>
+          <button type="button" class="jump-btn" onclick="jumpTo('extraIncomeCard')">Дополнителни приходи</button>
+          <button type="button" class="jump-btn" onclick="jumpTo('expensesCard')">Расходи</button>
+          <button type="button" class="jump-btn" onclick="jumpTo('monthlyBalanceCard')">Биланс</button>
+        </div>
         <div class="stats-grid mt" id="finStats"></div>
       </div>
-      <div class="card">
+
+      <div id="paymentsMembersCard" class="card">
         <h2>Плаќања на чланарина (избран месец)</h2>
         <div id="paymentsMembersList"></div>
       </div>
-      <div class="card">
+
+      <div id="extraIncomeCard" class="card">
+        <h2>Додај дополнителен приход</h2>
+        <div class="form-grid">
+          <div>
+            <label>Категорија</label>
+            <select id="iCategory">
+              <option>Гости / Дроп-ин</option>
+              <option>Семинар</option>
+              <option>Опрема / Продажба</option>
+              <option>Спонзорство</option>
+              <option>Друго</option>
+            </select>
+          </div>
+          <div><label>Опис</label><input id="iDesc" placeholder="пр. Гостински тренинг..." /></div>
+          <div><label>Износ (ден.)</label><input id="iAmount" type="number" placeholder="0" /></div>
+          <div><label>Датум</label><input id="iDate" type="date" /></div>
+        </div>
+        <div class="mt"><button class="success" onclick="addExtraIncome()">+ Додај приход</button></div>
+        <div id="extraIncomeList" class="mt"></div>
+      </div>
+
+      <div id="expensesCard" class="card">
         <h2>Додај расход</h2>
         <div class="form-grid">
           <div>
@@ -392,11 +445,22 @@
         <div class="mt"><button onclick="addExpense()">+ Додај расход</button></div>
         <div id="expensesList" class="mt"></div>
       </div>
-      <div class="card">
-        <h2>Месечен биланс (Приходи / Расходи / Профит)</h2>
+
+      <div id="monthlyBalanceCard" class="card">
+        <h2>Месечен биланс (Возрасни / Деца / Доп. / Вкупно / Расходи / Профит)</h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Месец</th><th>Приходи</th><th>Расходи</th><th>Профит</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Месец</th>
+                <th class="num">Возрасни</th>
+                <th class="num">Деца</th>
+                <th class="num">Дополнителни</th>
+                <th class="num">Вкупен приход</th>
+                <th class="num">Расходи</th>
+                <th class="num">Профит</th>
+              </tr>
+            </thead>
             <tbody id="monthlyProfitTable"></tbody>
           </table>
         </div>
@@ -515,13 +579,13 @@
     }
     window.addEventListener('error', e => showErr(e.message || 'Непозната грешка'));
 
-    function normalizeStatus(status) {
-      return status === 'paused' ? 'paused' : 'active';
+    function jumpTo(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    function normalizeGroup(group) {
-      return group === 'Деца' ? 'Деца' : 'Возрасни';
-    }
+    function normalizeStatus(status) { return status === 'paused' ? 'paused' : 'active'; }
+    function normalizeGroup(group) { return group === 'Деца' ? 'Деца' : 'Возрасни'; }
 
     function statusBadge(status) {
       return normalizeStatus(status) === 'paused'
@@ -583,18 +647,19 @@
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { members: [], payments: [], attendance: {}, sessionTypes: {}, journal: [], expenses: [] };
+        if (!raw) return { members: [], payments: [], extraIncome: [], attendance: {}, sessionTypes: {}, journal: [], expenses: [] };
         const p = JSON.parse(raw);
         return {
           members: Array.isArray(p.members) ? p.members.map(m => ({ ...m, group: normalizeGroup(m.group), status: normalizeStatus(m.status) })) : [],
           payments: Array.isArray(p.payments) ? p.payments : [],
+          extraIncome: Array.isArray(p.extraIncome) ? p.extraIncome : [],
           attendance: p.attendance && typeof p.attendance === 'object' ? p.attendance : {},
           sessionTypes: p.sessionTypes && typeof p.sessionTypes === 'object' ? p.sessionTypes : {},
           journal: Array.isArray(p.journal) ? p.journal : [],
           expenses: Array.isArray(p.expenses) ? p.expenses : []
         };
       } catch {
-        return { members: [], payments: [], attendance: {}, sessionTypes: {}, journal: [], expenses: [] };
+        return { members: [], payments: [], extraIncome: [], attendance: {}, sessionTypes: {}, journal: [], expenses: [] };
       }
     }
 
@@ -703,16 +768,21 @@
 
     function renderMembers() {
       const q = (document.getElementById('mSearch').value || '').toLowerCase();
+      const groupFilter = document.getElementById('mGroupFilter').value;
       const statusFilter = document.getElementById('mStatusFilter').value;
+
       const list = getSortedMembers(m => {
         const matchesName = String(m.name || '').toLowerCase().includes(q);
-        const st = normalizeStatus(m.status);
-        const matchesStatus = statusFilter === 'all' || st === statusFilter;
-        return matchesName && matchesStatus;
+        const matchesGroup = groupFilter === 'all' || normalizeGroup(m.group) === groupFilter;
+        const matchesStatus = statusFilter === 'all' || normalizeStatus(m.status) === statusFilter;
+        return matchesName && matchesGroup && matchesStatus;
       });
 
       const adults = list.filter(m => normalizeGroup(m.group) === 'Возрасни');
       const kids = list.filter(m => normalizeGroup(m.group) === 'Деца');
+
+      document.getElementById('adultsCard').classList.toggle('hidden', groupFilter === 'Деца');
+      document.getElementById('kidsCard').classList.toggle('hidden', groupFilter === 'Возрасни');
 
       document.getElementById('adultsCountBadge').textContent = String(adults.length);
       document.getElementById('kidsCountBadge').textContent = String(kids.length);
@@ -725,6 +795,26 @@
       const idx = db.payments.findIndex(p => p.memberId === memberId && p.month === month);
       if (idx >= 0) db.payments.splice(idx, 1);
       else db.payments.push({ id: 'p_' + Date.now(), memberId, month, amount: Number(amount) || 0, date: todayISO() });
+      saveData();
+      renderAll();
+    }
+
+    function addExtraIncome() {
+      const month = document.getElementById('finMonth').value || currentMonthISO();
+      const category = document.getElementById('iCategory').value;
+      const desc = document.getElementById('iDesc').value.trim() || category;
+      const amount = Number(document.getElementById('iAmount').value);
+      const date = document.getElementById('iDate').value || (month + '-01');
+      if (!amount || amount <= 0) return alert('Внеси валиден износ.');
+      db.extraIncome.push({ id: 'i_' + Date.now(), month: date.slice(0, 7), date, category, desc, amount });
+      document.getElementById('iDesc').value = '';
+      document.getElementById('iAmount').value = '';
+      saveData();
+      renderAll();
+    }
+
+    function deleteExtraIncome(id) {
+      db.extraIncome = db.extraIncome.filter(i => i.id !== id);
       saveData();
       renderAll();
     }
@@ -750,9 +840,27 @@
     }
 
     function getMonthTotals(month) {
-      const income = db.payments.filter(p => p.month === month).reduce((s, p) => s + Number(p.amount || 0), 0);
-      const expenses = db.expenses.filter(e => (e.month || String(e.date || '').slice(0, 7)) === month).reduce((s, e) => s + Number(e.amount || 0), 0);
-      return { income, expenses, profit: income - expenses };
+      const memberGroupMap = {};
+      db.members.forEach(m => { memberGroupMap[m.id] = normalizeGroup(m.group); });
+
+      let adultsIncome = 0;
+      let kidsIncome = 0;
+      db.payments.filter(p => p.month === month).forEach(p => {
+        const amt = Number(p.amount || 0);
+        if (memberGroupMap[p.memberId] === 'Деца') kidsIncome += amt;
+        else adultsIncome += amt;
+      });
+
+      const extraIncome = (db.extraIncome || [])
+        .filter(i => (i.month || String(i.date || '').slice(0, 7)) === month)
+        .reduce((s, i) => s + Number(i.amount || 0), 0);
+
+      const income = adultsIncome + kidsIncome + extraIncome;
+      const expenses = db.expenses
+        .filter(e => (e.month || String(e.date || '').slice(0, 7)) === month)
+        .reduce((s, e) => s + Number(e.amount || 0), 0);
+
+      return { adultsIncome, kidsIncome, extraIncome, income, expenses, profit: income - expenses };
     }
 
     function renderPayments() {
@@ -762,7 +870,10 @@
       const t = getMonthTotals(month);
 
       document.getElementById('finStats').innerHTML = `
-        <div class="stat-box"><div class="stat-label">Вкупно приходи</div><div class="stat-val green">${fmtMoney(t.income)}</div></div>
+        <div class="stat-box"><div class="stat-label">Приходи — Возрасни</div><div class="stat-val green">${fmtMoney(t.adultsIncome)}</div></div>
+        <div class="stat-box"><div class="stat-label">Приходи — Деца</div><div class="stat-val green">${fmtMoney(t.kidsIncome)}</div></div>
+        <div class="stat-box"><div class="stat-label">Дополнителни приходи</div><div class="stat-val green">${fmtMoney(t.extraIncome)}</div></div>
+        <div class="stat-box"><div class="stat-label">Вкупен приход</div><div class="stat-val green">${fmtMoney(t.income)}</div></div>
         <div class="stat-box"><div class="stat-label">Вкупно расходи</div><div class="stat-val red">${fmtMoney(t.expenses)}</div></div>
         <div class="stat-box"><div class="stat-label">Профит (Нето)</div><div class="stat-val ${t.profit >= 0 ? 'blue' : 'red'}">${fmtMoney(t.profit)}</div></div>
       `;
@@ -789,6 +900,15 @@
         `;
       }).join('') : '<div class="muted">Нема членови за наплата.</div>';
 
+      const incList = document.getElementById('extraIncomeList');
+      const monthInc = (db.extraIncome || []).filter(i => (i.month || String(i.date || '').slice(0, 7)) === month);
+      incList.innerHTML = monthInc.length ? monthInc.map(i => `
+        <div class="list-item">
+          <div><strong>${i.desc}</strong><div class="muted">${i.category} • ${i.date}</div></div>
+          <div class="row"><strong style="color:var(--accent-2)">${fmtMoney(i.amount)}</strong><button class="danger small" onclick="deleteExtraIncome('${i.id}')">Избриши</button></div>
+        </div>
+      `).join('') : '<div class="muted">Нема внесено дополнителни приходи за овој месец.</div>';
+
       const expList = document.getElementById('expensesList');
       const monthExp = db.expenses.filter(e => (e.month || String(e.date || '').slice(0, 7)) === month);
       expList.innerHTML = monthExp.length ? monthExp.map(e => `
@@ -800,12 +920,23 @@
 
       const monthsSet = new Set([month, currentMonthISO(), previousMonthISO()]);
       db.payments.forEach(p => p.month && monthsSet.add(p.month));
+      (db.extraIncome || []).forEach(i => { const m = i.month || String(i.date || '').slice(0, 7); if (m) monthsSet.add(m); });
       db.expenses.forEach(e => { const m = e.month || String(e.date || '').slice(0, 7); if (m) monthsSet.add(m); });
       const months = Array.from(monthsSet).sort().reverse();
 
       document.getElementById('monthlyProfitTable').innerHTML = months.map(m => {
         const mt = getMonthTotals(m);
-        return `<tr><td><strong>${m}</strong></td><td style="color:var(--accent-2)">${fmtMoney(mt.income)}</td><td style="color:var(--danger)">${fmtMoney(mt.expenses)}</td><td style="color:${mt.profit >= 0 ? 'var(--accent)' : 'var(--danger)'};font-weight:700">${fmtMoney(mt.profit)}</td></tr>`;
+        return `
+          <tr>
+            <td><strong>${m}</strong></td>
+            <td class="num">${fmtMoney(mt.adultsIncome)}</td>
+            <td class="num">${fmtMoney(mt.kidsIncome)}</td>
+            <td class="num">${fmtMoney(mt.extraIncome)}</td>
+            <td class="num" style="color:var(--accent-2);font-weight:600">${fmtMoney(mt.income)}</td>
+            <td class="num" style="color:var(--danger)">${fmtMoney(mt.expenses)}</td>
+            <td class="num" style="color:${mt.profit >= 0 ? 'var(--accent)' : 'var(--danger)'};font-weight:700">${fmtMoney(mt.profit)}</td>
+          </tr>
+        `;
       }).join('');
     }
 
@@ -1001,7 +1132,7 @@
         <div class="stat-box"><div class="stat-label">Профит (${month})</div><div class="stat-val ${t.profit >= 0 ? 'blue' : 'red'}">${fmtMoney(t.profit)}</div></div>
       `;
       document.getElementById('dashMonthSummary').textContent =
-        `Возрасни: ${adultsActive} активни (${adultsPaused} пауза) • Деца: ${kidsActive} активни (${kidsPaused} пауза) • За ${month}: приходи ${fmtMoney(t.income)}, расходи ${fmtMoney(t.expenses)}, нето профит ${fmtMoney(t.profit)}.`;
+        `Возрасни: ${adultsActive} активни (${adultsPaused} пауза) • Деца: ${kidsActive} активни (${kidsPaused} пауза) • За ${month}: приходи ${fmtMoney(t.income)} (возрасни ${fmtMoney(t.adultsIncome)}, деца ${fmtMoney(t.kidsIncome)}, доп. ${fmtMoney(t.extraIncome)}), расходи ${fmtMoney(t.expenses)}, нето профит ${fmtMoney(t.profit)}.`;
     }
 
     function exportData() {
@@ -1022,6 +1153,7 @@
           db = {
             members: Array.isArray(p.members) ? p.members.map(m => ({ ...m, group: normalizeGroup(m.group), status: normalizeStatus(m.status) })) : [],
             payments: Array.isArray(p.payments) ? p.payments : [],
+            extraIncome: Array.isArray(p.extraIncome) ? p.extraIncome : [],
             attendance: p.attendance && typeof p.attendance === 'object' ? p.attendance : {},
             sessionTypes: p.sessionTypes && typeof p.sessionTypes === 'object' ? p.sessionTypes : {},
             journal: Array.isArray(p.journal) ? p.journal : [],
@@ -1050,6 +1182,7 @@
     }
 
     document.getElementById('jDate').value = todayISO();
+    document.getElementById('iDate').value = todayISO();
     document.getElementById('eDate').value = todayISO();
     document.getElementById('attDate').value = todayISO();
     document.getElementById('attSummaryMonth').value = currentMonthISO();
