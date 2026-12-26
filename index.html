@@ -200,8 +200,9 @@
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
     th { color: var(--muted); font-weight: 600; }
+    .num { text-align: right; }
     .chart-wrap { overflow-x: auto; padding-top: 8px; }
     .bar-chart {
       display: flex;
@@ -391,7 +392,15 @@
       <div class="card">
         <div class="between">
           <h2>Евиденција на присуство</h2>
-          <input type="date" id="attDate" style="max-width:170px;" onchange="renderAttendance()" />
+          <div class="row">
+            <input type="date" id="attDate" style="width:auto;" onchange="onAttDateChange()" />
+            <select id="attType" style="width:auto;" onchange="onAttTypeChange()">
+              <option value="gi">Ги (Пон / Сре)</option>
+              <option value="nogi">Но-ги (Пет)</option>
+              <option value="openmat">Опен мат (Саб)</option>
+              <option value="other">Дополнително</option>
+            </select>
+          </div>
         </div>
         <div class="row mt">
           <input id="guestName" placeholder="Име на гостин..." style="max-width:220px;" />
@@ -399,6 +408,28 @@
         </div>
         <div id="attendanceList" class="mt"></div>
       </div>
+
+      <div class="card">
+        <div class="between">
+          <h2>Месечна статистика по член</h2>
+          <input type="month" id="attSummaryMonth" style="width:auto;" onchange="renderMemberAttendanceSummary()" />
+        </div>
+        <div class="table-wrap mt">
+          <table>
+            <thead>
+              <tr>
+                <th>Член</th>
+                <th class="num">Ги</th>
+                <th class="num">Но-ги</th>
+                <th class="num">Опен мат</th>
+                <th class="num">Вкупно</th>
+              </tr>
+            </thead>
+            <tbody id="memberAttendanceSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card">
         <div class="between">
           <h2>Chart за присуство — изминат месец</h2>
@@ -479,6 +510,22 @@
         : '<span class="badge active-status">Активен</span>';
     }
 
+    function defaultSessionTypeForDate(dateStr) {
+      const parts = String(dateStr || '').split('-').map(Number);
+      if (parts.length !== 3) return 'other';
+      const day = new Date(parts[0], parts[1] - 1, parts[2]).getDay();
+      if (day === 1 || day === 3) return 'gi';      // Понеделник, Среда
+      if (day === 5) return 'nogi';                 // Петок
+      if (day === 6) return 'openmat';              // Сабота (Опен мат Но-ги / ММА)
+      return 'other';
+    }
+
+    function getSessionTypeForDate(dateStr) {
+      const saved = db.sessionTypes && db.sessionTypes[dateStr];
+      if (saved === 'gi' || saved === 'nogi' || saved === 'openmat' || saved === 'other') return saved;
+      return defaultSessionTypeForDate(dateStr);
+    }
+
     function compareMembersByBelt(a, b) {
       const beltDiff = (BELT_RANK[b.belt] || 0) - (BELT_RANK[a.belt] || 0);
       if (beltDiff !== 0) return beltDiff;
@@ -517,17 +564,18 @@
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { members: [], payments: [], attendance: {}, journal: [], expenses: [] };
+        if (!raw) return { members: [], payments: [], attendance: {}, sessionTypes: {}, journal: [], expenses: [] };
         const p = JSON.parse(raw);
         return {
           members: Array.isArray(p.members) ? p.members.map(m => ({ ...m, status: normalizeStatus(m.status) })) : [],
           payments: Array.isArray(p.payments) ? p.payments : [],
           attendance: p.attendance && typeof p.attendance === 'object' ? p.attendance : {},
+          sessionTypes: p.sessionTypes && typeof p.sessionTypes === 'object' ? p.sessionTypes : {},
           journal: Array.isArray(p.journal) ? p.journal : [],
           expenses: Array.isArray(p.expenses) ? p.expenses : []
         };
       } catch {
-        return { members: [], payments: [], attendance: {}, journal: [], expenses: [] };
+        return { members: [], payments: [], attendance: {}, sessionTypes: {}, journal: [], expenses: [] };
       }
     }
 
@@ -727,6 +775,20 @@
       }).join('');
     }
 
+    function onAttDateChange() {
+      const date = document.getElementById('attDate').value || todayISO();
+      document.getElementById('attType').value = getSessionTypeForDate(date);
+      renderAttendance();
+    }
+
+    function onAttTypeChange() {
+      const date = document.getElementById('attDate').value || todayISO();
+      if (!db.sessionTypes) db.sessionTypes = {};
+      db.sessionTypes[date] = document.getElementById('attType').value;
+      saveData();
+      renderMemberAttendanceSummary();
+    }
+
     function toggleAttendance(date, id) {
       if (!db.attendance[date]) db.attendance[date] = [];
       const arr = db.attendance[date];
@@ -749,10 +811,58 @@
       renderDashboard();
     }
 
+    function renderMemberAttendanceSummary() {
+      const monthEl = document.getElementById('attSummaryMonth');
+      if (!monthEl.value) monthEl.value = currentMonthISO();
+      const month = monthEl.value;
+      const sorted = getSortedMembers();
+      const tbody = document.getElementById('memberAttendanceSummaryBody');
+
+      if (!sorted.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="muted">Нема внесено членови.</td></tr>';
+        return;
+      }
+
+      const countsByMember = {};
+      sorted.forEach(m => {
+        countsByMember[m.id] = { gi: 0, nogi: 0, openmat: 0, total: 0 };
+      });
+
+      Object.keys(db.attendance || {}).forEach(dateKey => {
+        if (!dateKey.startsWith(month + '-')) return;
+        const present = Array.isArray(db.attendance[dateKey]) ? db.attendance[dateKey] : [];
+        const type = getSessionTypeForDate(dateKey);
+        present.forEach(entry => {
+          if (String(entry).startsWith('guest:')) return;
+          const c = countsByMember[entry];
+          if (!c) return;
+          if (type === 'gi') c.gi++;
+          else if (type === 'nogi') c.nogi++;
+          else if (type === 'openmat') c.openmat++;
+          c.total++;
+        });
+      });
+
+      tbody.innerHTML = sorted.map(m => {
+        const c = countsByMember[m.id] || { gi: 0, nogi: 0, openmat: 0, total: 0 };
+        return `
+          <tr>
+            <td><strong>${m.name}</strong></td>
+            <td class="num">${c.gi}</td>
+            <td class="num">${c.nogi}</td>
+            <td class="num">${c.openmat}</td>
+            <td class="num"><strong>${c.total}</strong></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     function renderAttendance() {
       const dateEl = document.getElementById('attDate');
       if (!dateEl.value) dateEl.value = todayISO();
       const date = dateEl.value;
+      document.getElementById('attType').value = getSessionTypeForDate(date);
+
       const present = Array.isArray(db.attendance[date]) ? db.attendance[date] : [];
       const sorted = getSortedMembers();
 
@@ -776,6 +886,7 @@
       });
 
       document.getElementById('attendanceList').innerHTML = html || '<div class="muted">Нема внесено членови.</div>';
+      renderMemberAttendanceSummary();
       renderAttendanceChart();
     }
 
@@ -873,6 +984,7 @@
             members: Array.isArray(p.members) ? p.members.map(m => ({ ...m, status: normalizeStatus(m.status) })) : [],
             payments: Array.isArray(p.payments) ? p.payments : [],
             attendance: p.attendance && typeof p.attendance === 'object' ? p.attendance : {},
+            sessionTypes: p.sessionTypes && typeof p.sessionTypes === 'object' ? p.sessionTypes : {},
             journal: Array.isArray(p.journal) ? p.journal : [],
             expenses: Array.isArray(p.expenses) ? p.expenses : []
           };
@@ -901,6 +1013,7 @@
     document.getElementById('jDate').value = todayISO();
     document.getElementById('eDate').value = todayISO();
     document.getElementById('attDate').value = todayISO();
+    document.getElementById('attSummaryMonth').value = currentMonthISO();
     document.getElementById('finMonth').value = currentMonthISO();
     renderAll();
   </script>
