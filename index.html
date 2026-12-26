@@ -1170,6 +1170,10 @@
       const todayArr = db.attendance[todayISO()];
       const todayCount = Array.isArray(todayArr) ? todayArr.length : 0;
 
+      const totalMembers = db.members.length;
+      const totalActive = db.members.filter(m => normalizeStatus(m.status) === 'active').length;
+      const totalPaused = totalMembers - totalActive;
+
       const adults = db.members.filter(m => normalizeGroup(m.group) === 'Возрасни');
       const kids = db.members.filter(m => normalizeGroup(m.group) === 'Деца');
       const adultsActive = adults.filter(m => normalizeStatus(m.status) === 'active').length;
@@ -1178,6 +1182,7 @@
       const kidsPaused = kids.length - kidsActive;
 
       document.getElementById('dashStats').innerHTML = `
+        <div class="stat-box"><div class="stat-label">Вкупно членови</div><div class="stat-val">${totalMembers} <span class="muted">(${totalActive} акт. / ${totalPaused} пауза)</span></div></div>
         <div class="stat-box"><div class="stat-label">Возрасни (активни)</div><div class="stat-val">${adultsActive} <span class="muted">(${adultsPaused} пауза)</span></div></div>
         <div class="stat-box"><div class="stat-label">Деца (активни)</div><div class="stat-val">${kidsActive} <span class="muted">(${kidsPaused} пауза)</span></div></div>
         <div class="stat-box"><div class="stat-label">Денес присутни</div><div class="stat-val amber">${todayCount}</div></div>
@@ -1185,7 +1190,7 @@
         <div class="stat-box"><div class="stat-label">Профит (${month})</div><div class="stat-val ${t.profit >= 0 ? 'blue' : 'red'}">${fmtMoney(t.profit)}</div></div>
       `;
       document.getElementById('dashMonthSummary').textContent =
-        `Возрасни: ${adultsActive} активни (${adultsPaused} пауза) • Деца: ${kidsActive} активни (${kidsPaused} пауза) • За ${month}: приходи ${fmtMoney(t.income)} (возрасни ${fmtMoney(t.adultsIncome)}, деца ${fmtMoney(t.kidsIncome)}, доп. ${fmtMoney(t.extraIncome)}), расходи ${fmtMoney(t.expenses)}, нето профит ${fmtMoney(t.profit)}.`;
+        `Вкупно членови: ${totalMembers} (Возрасни: ${adults.length}, Деца: ${kids.length}) • За ${month}: приходи ${fmtMoney(t.income)} (возрасни ${fmtMoney(t.adultsIncome)}, деца ${fmtMoney(t.kidsIncome)}, доп. ${fmtMoney(t.extraIncome)}), расходи ${fmtMoney(t.expenses)}, нето профит ${fmtMoney(t.profit)}.`;
     }
 
     function exportData() {
