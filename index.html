@@ -152,6 +152,7 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+    .list-item.paused { opacity: 0.72; }
     .member-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
     .badge {
       display: inline-block;
@@ -165,6 +166,8 @@
     .badge.paid { background: rgba(34, 197, 94, 0.18); color: var(--accent-2); }
     .badge.unpaid { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
     .badge.guest { background: rgba(245, 158, 11, 0.18); color: var(--warn); }
+    .badge.active-status { background: rgba(34, 197, 94, 0.18); color: var(--accent-2); }
+    .badge.paused-status { background: rgba(245, 158, 11, 0.18); color: var(--warn); }
 
     .belt-chip {
       display: inline-flex;
@@ -301,6 +304,13 @@
             </select>
           </div>
           <div>
+            <label>Статус</label>
+            <select id="mStatus">
+              <option value="active">Активен</option>
+              <option value="paused">Во пауза</option>
+            </select>
+          </div>
+          <div>
             <label>Појас</label>
             <select id="mBelt">
               <option>Бел</option>
@@ -324,7 +334,14 @@
       <div class="card">
         <div class="between">
           <h2>Листа на членови (подредени по појас)</h2>
-          <input id="mSearch" placeholder="Пребарај..." style="max-width:200px;" oninput="renderMembers()" />
+          <div class="row">
+            <select id="mStatusFilter" style="width:auto;" onchange="renderMembers()">
+              <option value="all">Сите статуси</option>
+              <option value="active">Активни</option>
+              <option value="paused">Во пауза</option>
+            </select>
+            <input id="mSearch" placeholder="Пребарај..." style="max-width:180px;" oninput="renderMembers()" />
+          </div>
         </div>
         <div id="membersList" class="mt"></div>
       </div>
@@ -420,6 +437,10 @@
           <select id="editMGroup"><option value="Возрасни">Возрасни</option><option value="Деца">Деца</option></select>
         </div>
         <div>
+          <label>Статус</label>
+          <select id="editMStatus"><option value="active">Активен</option><option value="paused">Во пауза</option></select>
+        </div>
+        <div>
           <label>Појас</label>
           <select id="editMBelt"><option>Бел</option><option>Син</option><option>Виолетов</option><option>Кафен</option><option>Црн</option></select>
         </div>
@@ -446,8 +467,17 @@
       el.textContent = 'Грешка: ' + msg;
       el.classList.remove('hidden');
     }
-
     window.addEventListener('error', e => showErr(e.message || 'Непозната грешка'));
+
+    function normalizeStatus(status) {
+      return status === 'paused' ? 'paused' : 'active';
+    }
+
+    function statusBadge(status) {
+      return normalizeStatus(status) === 'paused'
+        ? '<span class="badge paused-status">Во пауза</span>'
+        : '<span class="badge active-status">Активен</span>';
+    }
 
     function compareMembersByBelt(a, b) {
       const beltDiff = (BELT_RANK[b.belt] || 0) - (BELT_RANK[a.belt] || 0);
@@ -490,7 +520,7 @@
         if (!raw) return { members: [], payments: [], attendance: {}, journal: [], expenses: [] };
         const p = JSON.parse(raw);
         return {
-          members: Array.isArray(p.members) ? p.members : [],
+          members: Array.isArray(p.members) ? p.members.map(m => ({ ...m, status: normalizeStatus(m.status) })) : [],
           payments: Array.isArray(p.payments) ? p.payments : [],
           attendance: p.attendance && typeof p.attendance === 'object' ? p.attendance : {},
           journal: Array.isArray(p.journal) ? p.journal : [],
@@ -520,11 +550,20 @@
         id: 'm_' + Date.now(),
         name,
         group: document.getElementById('mGroup').value,
+        status: normalizeStatus(document.getElementById('mStatus').value),
         belt: document.getElementById('mBelt').value,
         stripes: Number(document.getElementById('mStripes').value) || 0,
         fee: Number(document.getElementById('mFee').value) || 2000
       });
       document.getElementById('mName').value = '';
+      saveData();
+      renderAll();
+    }
+
+    function toggleMemberStatus(id) {
+      const m = db.members.find(x => x.id === id);
+      if (!m) return;
+      m.status = normalizeStatus(m.status) === 'active' ? 'paused' : 'active';
       saveData();
       renderAll();
     }
@@ -535,6 +574,7 @@
       document.getElementById('editMId').value = m.id;
       document.getElementById('editMName').value = m.name;
       document.getElementById('editMGroup').value = m.group || 'Возрасни';
+      document.getElementById('editMStatus').value = normalizeStatus(m.status);
       document.getElementById('editMBelt').value = m.belt || 'Бел';
       document.getElementById('editMStripes').value = String(m.stripes || 0);
       document.getElementById('editMFee').value = String(m.fee || 2000);
@@ -551,6 +591,7 @@
       if (!m) return;
       m.name = name;
       m.group = document.getElementById('editMGroup').value;
+      m.status = normalizeStatus(document.getElementById('editMStatus').value);
       m.belt = document.getElementById('editMBelt').value;
       m.stripes = Number(document.getElementById('editMStripes').value) || 0;
       m.fee = Number(document.getElementById('editMFee').value) || 0;
@@ -568,24 +609,34 @@
 
     function renderMembers() {
       const q = (document.getElementById('mSearch').value || '').toLowerCase();
+      const statusFilter = document.getElementById('mStatusFilter').value;
       const wrap = document.getElementById('membersList');
-      const list = getSortedMembers(m => String(m.name || '').toLowerCase().includes(q));
-      if (!list.length) { wrap.innerHTML = '<div class="muted">Нема внесено членови.</div>'; return; }
-      wrap.innerHTML = list.map(m => `
-        <div class="list-item">
-          <div>
-            <strong>${m.name}</strong>
-            <div class="member-meta">
-              ${renderBeltChip(m.belt, m.stripes)}
-              <span class="muted">${m.group} • ${m.belt} (${m.stripes}) • ${fmtMoney(m.fee)}</span>
+      const list = getSortedMembers(m => {
+        const matchesName = String(m.name || '').toLowerCase().includes(q);
+        const st = normalizeStatus(m.status);
+        const matchesStatus = statusFilter === 'all' || st === statusFilter;
+        return matchesName && matchesStatus;
+      });
+      if (!list.length) { wrap.innerHTML = '<div class="muted">Нема членови за прикажување.</div>'; return; }
+      wrap.innerHTML = list.map(m => {
+        const isPaused = normalizeStatus(m.status) === 'paused';
+        return `
+          <div class="list-item ${isPaused ? 'paused' : ''}">
+            <div>
+              <strong>${m.name}</strong> ${statusBadge(m.status)}
+              <div class="member-meta">
+                ${renderBeltChip(m.belt, m.stripes)}
+                <span class="muted">${m.group} • ${m.belt} (${m.stripes}) • ${fmtMoney(m.fee)}</span>
+              </div>
+            </div>
+            <div class="row">
+              <button class="secondary small" onclick="toggleMemberStatus('${m.id}')">${isPaused ? 'Активирај' : 'Стави во пауза'}</button>
+              <button class="secondary small" onclick="openEditMember('${m.id}')">Промени</button>
+              <button class="danger small" onclick="deleteMember('${m.id}')">Избриши</button>
             </div>
           </div>
-          <div class="row">
-            <button class="secondary small" onclick="openEditMember('${m.id}')">Промени</button>
-            <button class="danger small" onclick="deleteMember('${m.id}')">Избриши</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function togglePayment(memberId, month, amount) {
@@ -638,10 +689,11 @@
       const sorted = getSortedMembers();
       pList.innerHTML = sorted.length ? sorted.map(m => {
         const paid = db.payments.find(p => p.memberId === m.id && p.month === month);
+        const isPaused = normalizeStatus(m.status) === 'paused';
         return `
-          <div class="list-item">
+          <div class="list-item ${isPaused ? 'paused' : ''}">
             <div>
-              <strong>${m.name}</strong>
+              <strong>${m.name}</strong> ${statusBadge(m.status)}
               <div class="member-meta">
                 ${renderBeltChip(m.belt, m.stripes)}
                 <span class="muted">${fmtMoney(m.fee)}</span>
@@ -706,9 +758,13 @@
 
       let html = sorted.map(m => {
         const isIn = present.includes(m.id);
+        const isPaused = normalizeStatus(m.status) === 'paused';
         return `
-          <div class="list-item">
-            <div><strong>${m.name}</strong><div class="member-meta">${renderBeltChip(m.belt, m.stripes)}<span class="muted">(${m.group})</span></div></div>
+          <div class="list-item ${isPaused ? 'paused' : ''}">
+            <div>
+              <strong>${m.name}</strong> ${statusBadge(m.status)}
+              <div class="member-meta">${renderBeltChip(m.belt, m.stripes)}<span class="muted">(${m.group})</span></div>
+            </div>
             <button class="${isIn ? 'success' : 'secondary'} small" onclick="toggleAttendance('${date}','${m.id}')">${isIn ? 'Присутен ✓' : 'Означи'}</button>
           </div>
         `;
@@ -786,9 +842,11 @@
       const t = getMonthTotals(month);
       const todayArr = db.attendance[todayISO()];
       const todayCount = Array.isArray(todayArr) ? todayArr.length : 0;
+      const activeCount = db.members.filter(m => normalizeStatus(m.status) === 'active').length;
+      const pausedCount = db.members.length - activeCount;
 
       document.getElementById('dashStats').innerHTML = `
-        <div class="stat-box"><div class="stat-label">Вкупно членови</div><div class="stat-val">${db.members.length}</div></div>
+        <div class="stat-box"><div class="stat-label">Активни членови</div><div class="stat-val">${activeCount} <span class="muted">(${pausedCount} пауза)</span></div></div>
         <div class="stat-box"><div class="stat-label">Денес присутни</div><div class="stat-val amber">${todayCount}</div></div>
         <div class="stat-box"><div class="stat-label">Приходи (${month})</div><div class="stat-val green">${fmtMoney(t.income)}</div></div>
         <div class="stat-box"><div class="stat-label">Профит (${month})</div><div class="stat-val ${t.profit >= 0 ? 'blue' : 'red'}">${fmtMoney(t.profit)}</div></div>
@@ -812,7 +870,7 @@
         try {
           const p = JSON.parse(ev.target.result);
           db = {
-            members: Array.isArray(p.members) ? p.members : [],
+            members: Array.isArray(p.members) ? p.members.map(m => ({ ...m, status: normalizeStatus(m.status) })) : [],
             payments: Array.isArray(p.payments) ? p.payments : [],
             attendance: p.attendance && typeof p.attendance === 'object' ? p.attendance : {},
             journal: Array.isArray(p.journal) ? p.journal : [],
