@@ -55,7 +55,7 @@
     }
     .brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
     .brand p { margin: 0; font-size: 11px; color: var(--muted); }
-    .header-actions { display: flex; gap: 8px; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .nav-tabs {
       display: flex;
       gap: 6px;
@@ -166,7 +166,6 @@
     .badge.unpaid { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
     .badge.guest { background: rgba(245, 158, 11, 0.18); color: var(--warn); }
 
-    /* Симбол за BJJ појас и цртички */
     .belt-chip {
       display: inline-flex;
       align-items: stretch;
@@ -188,12 +187,7 @@
       gap: 2px;
       padding: 0 3px;
     }
-    .belt-stripe {
-      width: 2.5px;
-      height: 12px;
-      border-radius: 1px;
-      background: #f8fafc;
-    }
+    .belt-stripe { width: 2.5px; height: 12px; border-radius: 1px; background: #f8fafc; }
     .belt-white .belt-body { background: #f1f5f9; }
     .belt-blue .belt-body { background: #2563eb; }
     .belt-purple .belt-body { background: #7c3aed; }
@@ -222,14 +216,21 @@
       background: linear-gradient(180deg, var(--accent), #3b82f6);
       border-radius: 6px 6px 0 0;
       min-height: 3px;
-      transition: height 0.25s ease;
     }
     .bar.zero { background: var(--border); opacity: 0.35; }
     .bar-lbl { font-size: 10px; color: var(--muted); }
     .muted { color: var(--muted); font-size: 12px; }
     .hidden { display: none; }
     .mt { margin-top: 12px; }
-
+    .err-box {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -248,7 +249,6 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
     }
     .modal h2 { margin: 0 0 12px 0; font-size: 16px; }
   </style>
@@ -278,6 +278,8 @@
   </nav>
 
   <main>
+    <div id="errBanner" class="err-box hidden"></div>
+
     <section id="dashboard" class="section active">
       <div class="stats-grid" id="dashStats"></div>
       <div class="card">
@@ -290,10 +292,7 @@
       <div class="card">
         <h2>Додај нов член</h2>
         <div class="form-grid">
-          <div>
-            <label>Име и презиме</label>
-            <input id="mName" placeholder="пр. Марко Петров" />
-          </div>
+          <div><label>Име и презиме</label><input id="mName" placeholder="пр. Марко Петров" /></div>
           <div>
             <label>Група</label>
             <select id="mGroup">
@@ -314,17 +313,10 @@
           <div>
             <label>Ленти (stripes)</label>
             <select id="mStripes">
-              <option value="0">0</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
+              <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
             </select>
           </div>
-          <div>
-            <label>Месечна чланарина (ден.)</label>
-            <input id="mFee" type="number" value="2000" />
-          </div>
+          <div><label>Месечна чланарина (ден.)</label><input id="mFee" type="number" value="2000" /></div>
         </div>
         <div class="mt"><button onclick="addMember()">+ Додај член</button></div>
       </div>
@@ -356,26 +348,13 @@
           <div>
             <label>Категорија</label>
             <select id="eCategory">
-              <option value="Кирија">Кирија</option>
-              <option value="Сметки">Сметки</option>
-              <option value="Опрема">Опрема</option>
-              <option value="Одржување">Одржување</option>
-              <option value="Маркетинг">Маркетинг</option>
-              <option value="Друго">Друго</option>
+              <option>Кирија</option><option>Сметки</option><option>Опрема</option>
+              <option>Одржување</option><option>Маркетинг</option><option>Друго</option>
             </select>
           </div>
-          <div>
-            <label>Опис</label>
-            <input id="eDesc" placeholder="пр. Струја, дезинфекција..." />
-          </div>
-          <div>
-            <label>Износ (ден.)</label>
-            <input id="eAmount" type="number" placeholder="0" />
-          </div>
-          <div>
-            <label>Датум</label>
-            <input id="eDate" type="date" />
-          </div>
+          <div><label>Опис</label><input id="eDesc" placeholder="пр. Струја..." /></div>
+          <div><label>Износ (ден.)</label><input id="eAmount" type="number" placeholder="0" /></div>
+          <div><label>Датум</label><input id="eDate" type="date" /></div>
         </div>
         <div class="mt"><button onclick="addExpense()">+ Додај расход</button></div>
         <div id="expensesList" class="mt"></div>
@@ -384,14 +363,7 @@
         <h2>Месечен биланс (Приходи / Расходи / Профит)</h2>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>Месец</th>
-                <th>Приходи</th>
-                <th>Расходи</th>
-                <th>Профит</th>
-              </tr>
-            </thead>
+            <thead><tr><th>Месец</th><th>Приходи</th><th>Расходи</th><th>Профит</th></tr></thead>
             <tbody id="monthlyProfitTable"></tbody>
           </table>
         </div>
@@ -424,19 +396,10 @@
       <div class="card">
         <h2>Забележи тренинг / техника</h2>
         <div class="form-grid">
-          <div>
-            <label>Датум</label>
-            <input id="jDate" type="date" />
-          </div>
-          <div>
-            <label>Наслов / Фокус</label>
-            <input id="jTitle" placeholder="пр. Guard passing — Knee cut" />
-          </div>
+          <div><label>Датум</label><input id="jDate" type="date" /></div>
+          <div><label>Наслов / Фокус</label><input id="jTitle" placeholder="пр. Guard passing" /></div>
         </div>
-        <div class="mt">
-          <label>Белешки</label>
-          <textarea id="jNotes" rows="3" placeholder="Детали, рунди, детали за техниката..."></textarea>
-        </div>
+        <div class="mt"><label>Белешки</label><textarea id="jNotes" rows="3"></textarea></div>
         <div class="mt"><button onclick="addJournal()">+ Зачувај запис</button></div>
       </div>
       <div class="card">
@@ -451,41 +414,20 @@
       <h2>Промени податоци за член</h2>
       <input type="hidden" id="editMId" />
       <div class="form-grid">
-        <div>
-          <label>Име и презиме</label>
-          <input id="editMName" />
-        </div>
+        <div><label>Име и презиме</label><input id="editMName" /></div>
         <div>
           <label>Група</label>
-          <select id="editMGroup">
-            <option value="Возрасни">Возрасни</option>
-            <option value="Деца">Деца</option>
-          </select>
+          <select id="editMGroup"><option value="Возрасни">Возрасни</option><option value="Деца">Деца</option></select>
         </div>
         <div>
           <label>Појас</label>
-          <select id="editMBelt">
-            <option>Бел</option>
-            <option>Син</option>
-            <option>Виолетов</option>
-            <option>Кафен</option>
-            <option>Црн</option>
-          </select>
+          <select id="editMBelt"><option>Бел</option><option>Син</option><option>Виолетов</option><option>Кафен</option><option>Црн</option></select>
         </div>
         <div>
-          <label>Ленти (stripes)</label>
-          <select id="editMStripes">
-            <option value="0">0</option>
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-          </select>
+          <label>Ленти</label>
+          <select id="editMStripes"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
         </div>
-        <div>
-          <label>Месечна чланарина (ден.)</label>
-          <input id="editMFee" type="number" />
-        </div>
+        <div><label>Месечна чланарина (ден.)</label><input id="editMFee" type="number" /></div>
       </div>
       <div class="row mt" style="justify-content:flex-end;">
         <button class="secondary" onclick="closeEditMember()">Откажи</button>
@@ -496,27 +438,28 @@
 
   <script>
     const STORAGE_KEY = 'flow_bjj_data_v1';
+    const BELT_RANK = { 'Црн': 5, 'Кафен': 4, 'Виолетов': 3, 'Син': 2, 'Бел': 1 };
 
-    const BELT_RANK = {
-      'Црн': 5,
-      'Кафен': 4,
-      'Виолетов': 3,
-      'Син': 2,
-      'Бел': 1
-    };
+    function showErr(msg) {
+      const el = document.getElementById('errBanner');
+      if (!el) return;
+      el.textContent = 'Грешка: ' + msg;
+      el.classList.remove('hidden');
+    }
+
+    window.addEventListener('error', e => showErr(e.message || 'Непозната грешка'));
 
     function compareMembersByBelt(a, b) {
       const beltDiff = (BELT_RANK[b.belt] || 0) - (BELT_RANK[a.belt] || 0);
       if (beltDiff !== 0) return beltDiff;
-
       const stripesDiff = (Number(b.stripes) || 0) - (Number(a.stripes) || 0);
       if (stripesDiff !== 0) return stripesDiff;
-
-      return (a.name || '').localeCompare(b.name || '', 'mk');
+      return String(a.name || '').localeCompare(String(b.name || ''), 'mk');
     }
 
     function getSortedMembers(filterFn) {
-      const base = filterFn ? db.members.filter(filterFn) : [...db.members];
+      const list = Array.isArray(db.members) ? db.members : [];
+      const base = filterFn ? list.filter(filterFn) : list.slice();
       return base.sort(compareMembersByBelt);
     }
 
@@ -531,38 +474,28 @@
     function fmtMoney(n) { return Number(n || 0).toLocaleString('mk-MK') + ' ден.'; }
 
     function beltClass(belt) {
-      const map = {
-        'Бел': 'belt-white',
-        'Син': 'belt-blue',
-        'Виолетов': 'belt-purple',
-        'Кафен': 'belt-brown',
-        'Црн': 'belt-black'
-      };
+      const map = { 'Бел': 'belt-white', 'Син': 'belt-blue', 'Виолетов': 'belt-purple', 'Кафен': 'belt-brown', 'Црн': 'belt-black' };
       return map[belt] || 'belt-white';
     }
 
     function renderBeltChip(belt, stripes) {
       const count = Math.max(0, Math.min(4, Number(stripes) || 0));
       const stripeHtml = Array.from({ length: count }, () => '<span class="belt-stripe"></span>').join('');
-      return `
-        <span class="belt-chip ${beltClass(belt)}" title="${belt || 'Бел'} појас • ${count} ленти">
-          <span class="belt-body"></span>
-          <span class="belt-bar">${stripeHtml}</span>
-        </span>
-      `;
+      return `<span class="belt-chip ${beltClass(belt)}"><span class="belt-body"></span><span class="belt-bar">${stripeHtml}</span></span>`;
     }
 
     function loadData() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { members: [], payments: [], attendance: {}, journal: [], expenses: [] };
       try {
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.members)) parsed.members = [];
-        if (!Array.isArray(parsed.payments)) parsed.payments = [];
-        if (!parsed.attendance || typeof parsed.attendance !== 'object') parsed.attendance = {};
-        if (!Array.isArray(parsed.journal)) parsed.journal = [];
-        if (!Array.isArray(parsed.expenses)) parsed.expenses = [];
-        return parsed;
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { members: [], payments: [], attendance: {}, journal: [], expenses: [] };
+        const p = JSON.parse(raw);
+        return {
+          members: Array.isArray(p.members) ? p.members : [],
+          payments: Array.isArray(p.payments) ? p.payments : [],
+          attendance: p.attendance && typeof p.attendance === 'object' ? p.attendance : {},
+          journal: Array.isArray(p.journal) ? p.journal : [],
+          expenses: Array.isArray(p.expenses) ? p.expenses : []
+        };
       } catch {
         return { members: [], payments: [], attendance: {}, journal: [], expenses: [] };
       }
@@ -574,7 +507,8 @@
     function switchTab(id, btn) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
+      const sec = document.getElementById(id);
+      if (sec) sec.classList.add('active');
       if (btn) btn.classList.add('active');
       renderAll();
     }
@@ -602,8 +536,8 @@
       document.getElementById('editMName').value = m.name;
       document.getElementById('editMGroup').value = m.group || 'Возрасни';
       document.getElementById('editMBelt').value = m.belt || 'Бел';
-      document.getElementById('editMStripes').value = String(m.stripes ?? 0);
-      document.getElementById('editMFee').value = m.fee ?? 2000;
+      document.getElementById('editMStripes').value = String(m.stripes || 0);
+      document.getElementById('editMFee').value = String(m.fee || 2000);
       document.getElementById('editMemberModal').classList.add('open');
     }
 
@@ -635,11 +569,8 @@
     function renderMembers() {
       const q = (document.getElementById('mSearch').value || '').toLowerCase();
       const wrap = document.getElementById('membersList');
-      const list = getSortedMembers(m => m.name.toLowerCase().includes(q));
-      if (!list.length) {
-        wrap.innerHTML = '<div class="muted">Нема внесено членови.</div>';
-        return;
-      }
+      const list = getSortedMembers(m => String(m.name || '').toLowerCase().includes(q));
+      if (!list.length) { wrap.innerHTML = '<div class="muted">Нема внесено членови.</div>'; return; }
       wrap.innerHTML = list.map(m => `
         <div class="list-item">
           <div>
@@ -687,7 +618,7 @@
 
     function getMonthTotals(month) {
       const income = db.payments.filter(p => p.month === month).reduce((s, p) => s + Number(p.amount || 0), 0);
-      const expenses = db.expenses.filter(e => (e.month || (e.date || '').slice(0, 7)) === month).reduce((s, e) => s + Number(e.amount || 0), 0);
+      const expenses = db.expenses.filter(e => (e.month || String(e.date || '').slice(0, 7)) === month).reduce((s, e) => s + Number(e.amount || 0), 0);
       return { income, expenses, profit: income - expenses };
     }
 
@@ -695,73 +626,52 @@
       const monthEl = document.getElementById('finMonth');
       if (!monthEl.value) monthEl.value = currentMonthISO();
       const month = monthEl.value;
-      const { income, expenses, profit } = getMonthTotals(month);
+      const t = getMonthTotals(month);
 
       document.getElementById('finStats').innerHTML = `
-        <div class="stat-box"><div class="stat-label">Вкупно приходи</div><div class="stat-val green">${fmtMoney(income)}</div></div>
-        <div class="stat-box"><div class="stat-label">Вкупно расходи</div><div class="stat-val red">${fmtMoney(expenses)}</div></div>
-        <div class="stat-box"><div class="stat-label">Профит (Нето)</div><div class="stat-val ${profit >= 0 ? 'blue' : 'red'}">${fmtMoney(profit)}</div></div>
+        <div class="stat-box"><div class="stat-label">Вкупно приходи</div><div class="stat-val green">${fmtMoney(t.income)}</div></div>
+        <div class="stat-box"><div class="stat-label">Вкупно расходи</div><div class="stat-val red">${fmtMoney(t.expenses)}</div></div>
+        <div class="stat-box"><div class="stat-label">Профит (Нето)</div><div class="stat-val ${t.profit >= 0 ? 'blue' : 'red'}">${fmtMoney(t.profit)}</div></div>
       `;
 
       const pList = document.getElementById('paymentsMembersList');
-      const sortedMembers = getSortedMembers();
-      if (!sortedMembers.length) {
-        pList.innerHTML = '<div class="muted">Нема членови за наплата.</div>';
-      } else {
-        pList.innerHTML = sortedMembers.map(m => {
-          const paid = db.payments.find(p => p.memberId === m.id && p.month === month);
-          return `
-            <div class="list-item">
-              <div>
-                <strong>${m.name}</strong>
-                <div class="member-meta">
-                  ${renderBeltChip(m.belt, m.stripes)}
-                  <span class="muted">${fmtMoney(m.fee)}</span>
-                  ${paid ? '<span class="badge paid">Платено</span>' : '<span class="badge unpaid">Неплатено</span>'}
-                </div>
-              </div>
-              <button class="${paid ? 'secondary' : 'success'} small" onclick="togglePayment('${m.id}','${month}',${m.fee})">
-                ${paid ? 'Означи неплатено' : 'Означи платено'}
-              </button>
-            </div>
-          `;
-        }).join('');
-      }
-
-      const expList = document.getElementById('expensesList');
-      const monthExp = db.expenses.filter(e => (e.month || (e.date || '').slice(0, 7)) === month);
-      if (!monthExp.length) {
-        expList.innerHTML = '<div class="muted">Нема внесено расходи за овој месец.</div>';
-      } else {
-        expList.innerHTML = monthExp.map(e => `
+      const sorted = getSortedMembers();
+      pList.innerHTML = sorted.length ? sorted.map(m => {
+        const paid = db.payments.find(p => p.memberId === m.id && p.month === month);
+        return `
           <div class="list-item">
             <div>
-              <strong>${e.desc}</strong>
-              <div class="muted">${e.category} • ${e.date}</div>
+              <strong>${m.name}</strong>
+              <div class="member-meta">
+                ${renderBeltChip(m.belt, m.stripes)}
+                <span class="muted">${fmtMoney(m.fee)}</span>
+                ${paid ? '<span class="badge paid">Платено</span>' : '<span class="badge unpaid">Неплатено</span>'}
+              </div>
             </div>
-            <div class="row">
-              <strong>${fmtMoney(e.amount)}</strong>
-              <button class="danger small" onclick="deleteExpense('${e.id}')">Избриши</button>
-            </div>
+            <button class="${paid ? 'secondary' : 'success'} small" onclick="togglePayment('${m.id}','${month}',${m.fee})">
+              ${paid ? 'Означи неплатено' : 'Означи платено'}
+            </button>
           </div>
-        `).join('');
-      }
+        `;
+      }).join('') : '<div class="muted">Нема членови за наплата.</div>';
+
+      const expList = document.getElementById('expensesList');
+      const monthExp = db.expenses.filter(e => (e.month || String(e.date || '').slice(0, 7)) === month);
+      expList.innerHTML = monthExp.length ? monthExp.map(e => `
+        <div class="list-item">
+          <div><strong>${e.desc}</strong><div class="muted">${e.category} • ${e.date}</div></div>
+          <div class="row"><strong>${fmtMoney(e.amount)}</strong><button class="danger small" onclick="deleteExpense('${e.id}')">Избриши</button></div>
+        </div>
+      `).join('') : '<div class="muted">Нема внесено расходи за овој месец.</div>';
 
       const monthsSet = new Set([month, currentMonthISO(), previousMonthISO()]);
-      db.payments.forEach(p => { if (p.month) monthsSet.add(p.month); });
-      db.expenses.forEach(e => { const m = e.month || (e.date || '').slice(0, 7); if (m) monthsSet.add(m); });
+      db.payments.forEach(p => p.month && monthsSet.add(p.month));
+      db.expenses.forEach(e => { const m = e.month || String(e.date || '').slice(0, 7); if (m) monthsSet.add(m); });
       const months = Array.from(monthsSet).sort().reverse();
 
       document.getElementById('monthlyProfitTable').innerHTML = months.map(m => {
-        const t = getMonthTotals(m);
-        return `
-          <tr>
-            <td><strong>${m}</strong></td>
-            <td style="color:var(--accent-2);">${fmtMoney(t.income)}</td>
-            <td style="color:var(--danger);">${fmtMoney(t.expenses)}</td>
-            <td style="color:${t.profit >= 0 ? 'var(--accent)' : 'var(--danger)'};font-weight:700;">${fmtMoney(t.profit)}</td>
-          </tr>
-        `;
+        const mt = getMonthTotals(m);
+        return `<tr><td><strong>${m}</strong></td><td style="color:var(--accent-2)">${fmtMoney(mt.income)}</td><td style="color:var(--danger)">${fmtMoney(mt.expenses)}</td><td style="color:${mt.profit >= 0 ? 'var(--accent)' : 'var(--danger)'};font-weight:700">${fmtMoney(mt.profit)}</td></tr>`;
       }).join('');
     }
 
@@ -769,8 +679,7 @@
       if (!db.attendance[date]) db.attendance[date] = [];
       const arr = db.attendance[date];
       const idx = arr.indexOf(id);
-      if (idx >= 0) arr.splice(idx, 1);
-      else arr.push(id);
+      if (idx >= 0) arr.splice(idx, 1); else arr.push(id);
       saveData();
       renderAttendance();
       renderDashboard();
@@ -792,66 +701,43 @@
       const dateEl = document.getElementById('attDate');
       if (!dateEl.value) dateEl.value = todayISO();
       const date = dateEl.value;
-      const present = db.attendance[date] || [];
-      const sortedMembers = getSortedMembers();
+      const present = Array.isArray(db.attendance[date]) ? db.attendance[date] : [];
+      const sorted = getSortedMembers();
 
-      let html = '';
-      if (!sortedMembers.length) {
-        html += '<div class="muted">Нема внесено членови.</div>';
-      } else {
-        html += sortedMembers.map(m => {
-          const isIn = present.includes(m.id);
-          return `
-            <div class="list-item">
-              <div>
-                <strong>${m.name}</strong>
-                <div class="member-meta">
-                  ${renderBeltChip(m.belt, m.stripes)}
-                  <span class="muted">(${m.group})</span>
-                </div>
-              </div>
-              <button class="${isIn ? 'success' : 'secondary'} small" onclick="toggleAttendance('${date}','${m.id}')">
-                ${isIn ? 'Присутен ✓' : 'Означи'}
-              </button>
-            </div>
-          `;
-        }).join('');
-      }
-
-      const guests = present.filter(x => x.startsWith('guest:'));
-      guests.forEach(g => {
-        const gName = g.replace('guest:', '');
-        html += `
+      let html = sorted.map(m => {
+        const isIn = present.includes(m.id);
+        return `
           <div class="list-item">
-            <div><strong>${gName}</strong> <span class="badge guest">Гостин</span></div>
-            <button class="danger small" onclick="toggleAttendance('${date}','${g}')">Тргни</button>
+            <div><strong>${m.name}</strong><div class="member-meta">${renderBeltChip(m.belt, m.stripes)}<span class="muted">(${m.group})</span></div></div>
+            <button class="${isIn ? 'success' : 'secondary'} small" onclick="toggleAttendance('${date}','${m.id}')">${isIn ? 'Присутен ✓' : 'Означи'}</button>
           </div>
         `;
+      }).join('');
+
+      present.filter(x => String(x).startsWith('guest:')).forEach(g => {
+        const gName = g.replace('guest:', '');
+        html += `<div class="list-item"><div><strong>${gName}</strong> <span class="badge guest">Гостин</span></div><button class="danger small" onclick="toggleAttendance('${date}','${g}')">Тргни</button></div>`;
       });
 
-      document.getElementById('attendanceList').innerHTML = html;
+      document.getElementById('attendanceList').innerHTML = html || '<div class="muted">Нема внесено членови.</div>';
       renderAttendanceChart();
     }
 
     function renderAttendanceChart() {
       const prevMonth = previousMonthISO();
       document.getElementById('chartMonthLabel').textContent = prevMonth;
-      const [year, month] = prevMonth.split('-').map(Number);
-      const daysInMonth = new Date(year, month, 0).getDate();
-
+      const parts = prevMonth.split('-').map(Number);
+      const daysInMonth = new Date(parts[0], parts[1], 0).getDate();
       let total = 0, activeDays = 0, maxCount = 0, maxDay = '-';
       const bars = [];
 
       for (let d = 1; d <= daysInMonth; d++) {
         const dd = String(d).padStart(2, '0');
-        const key = `${prevMonth}-${dd}`;
-        const count = (db.attendance[key] || []).length;
+        const arr = db.attendance[`${prevMonth}-${dd}`];
+        const count = Array.isArray(arr) ? arr.length : 0;
         total += count;
         if (count > 0) activeDays++;
-        if (count > maxCount) {
-          maxCount = count;
-          maxDay = `${dd}.${String(month).padStart(2, '0')}`;
-        }
+        if (count > maxCount) { maxCount = count; maxDay = `${dd}.${String(parts[1]).padStart(2, '0')}`; }
         bars.push({ day: dd, count });
       }
 
@@ -865,25 +751,14 @@
       const scaleMax = Math.max(maxCount, 1);
       document.getElementById('attChart').innerHTML = bars.map(b => {
         const h = b.count === 0 ? 4 : Math.max(12, Math.round((b.count / scaleMax) * 130));
-        return `
-          <div class="bar-col">
-            <div class="bar-val">${b.count || ''}</div>
-            <div class="bar ${b.count === 0 ? 'zero' : ''}" style="height:${h}px"></div>
-            <div class="bar-lbl">${b.day}</div>
-          </div>
-        `;
+        return `<div class="bar-col"><div class="bar-val">${b.count || ''}</div><div class="bar ${b.count === 0 ? 'zero' : ''}" style="height:${h}px"></div><div class="bar-lbl">${b.day}</div></div>`;
       }).join('');
     }
 
     function addJournal() {
       const title = document.getElementById('jTitle').value.trim();
       if (!title) return alert('Внеси наслов.');
-      db.journal.unshift({
-        id: 'j_' + Date.now(),
-        date: document.getElementById('jDate').value || todayISO(),
-        title,
-        notes: document.getElementById('jNotes').value.trim()
-      });
+      db.journal.unshift({ id: 'j_' + Date.now(), date: document.getElementById('jDate').value || todayISO(), title, notes: document.getElementById('jNotes').value.trim() });
       document.getElementById('jTitle').value = '';
       document.getElementById('jNotes').value = '';
       saveData();
@@ -898,36 +773,27 @@
 
     function renderJournal() {
       const wrap = document.getElementById('journalList');
-      if (!db.journal.length) {
-        wrap.innerHTML = '<div class="muted">Нема записи во дневникот.</div>';
-        return;
-      }
-      wrap.innerHTML = db.journal.map(j => `
+      wrap.innerHTML = db.journal.length ? db.journal.map(j => `
         <div class="list-item" style="align-items:flex-start;">
-          <div>
-            <strong>${j.title}</strong>
-            <div class="muted">${j.date}</div>
-            ${j.notes ? `<div style="margin-top:4px;font-size:13px;">${j.notes}</div>` : ''}
-          </div>
+          <div><strong>${j.title}</strong><div class="muted">${j.date}</div>${j.notes ? `<div style="margin-top:4px;font-size:13px;">${j.notes}</div>` : ''}</div>
           <button class="danger small" onclick="deleteJournal('${j.id}')">Избриши</button>
         </div>
-      `).join('');
+      `).join('') : '<div class="muted">Нема записи во дневникот.</div>';
     }
 
     function renderDashboard() {
       const month = currentMonthISO();
-      const { income, expenses, profit } = getMonthTotals(month);
-      const todayCount = (db.attendance[todayISO()] || []).length;
+      const t = getMonthTotals(month);
+      const todayArr = db.attendance[todayISO()];
+      const todayCount = Array.isArray(todayArr) ? todayArr.length : 0;
 
       document.getElementById('dashStats').innerHTML = `
         <div class="stat-box"><div class="stat-label">Вкупно членови</div><div class="stat-val">${db.members.length}</div></div>
         <div class="stat-box"><div class="stat-label">Денес присутни</div><div class="stat-val amber">${todayCount}</div></div>
-        <div class="stat-box"><div class="stat-label">Приходи (${month})</div><div class="stat-val green">${fmtMoney(income)}</div></div>
-        <div class="stat-box"><div class="stat-label">Профит (${month})</div><div class="stat-val ${profit >= 0 ? 'blue' : 'red'}">${fmtMoney(profit)}</div></div>
+        <div class="stat-box"><div class="stat-label">Приходи (${month})</div><div class="stat-val green">${fmtMoney(t.income)}</div></div>
+        <div class="stat-box"><div class="stat-label">Профит (${month})</div><div class="stat-val ${t.profit >= 0 ? 'blue' : 'red'}">${fmtMoney(t.profit)}</div></div>
       `;
-
-      document.getElementById('dashMonthSummary').textContent =
-        `За ${month}: приходи ${fmtMoney(income)}, расходи ${fmtMoney(expenses)}, нето профит ${fmtMoney(profit)}.`;
+      document.getElementById('dashMonthSummary').textContent = `За ${month}: приходи ${fmtMoney(t.income)}, расходи ${fmtMoney(t.expenses)}, нето профит ${fmtMoney(t.profit)}.`;
     }
 
     function exportData() {
@@ -944,9 +810,14 @@
       const reader = new FileReader();
       reader.onload = ev => {
         try {
-          const parsed = JSON.parse(ev.target.result);
-          if (!Array.isArray(parsed.expenses)) parsed.expenses = [];
-          db = parsed;
+          const p = JSON.parse(ev.target.result);
+          db = {
+            members: Array.isArray(p.members) ? p.members : [],
+            payments: Array.isArray(p.payments) ? p.payments : [],
+            attendance: p.attendance && typeof p.attendance === 'object' ? p.attendance : {},
+            journal: Array.isArray(p.journal) ? p.journal : [],
+            expenses: Array.isArray(p.expenses) ? p.expenses : []
+          };
           saveData();
           renderAll();
           alert('Податоците се успешно увезени.');
@@ -958,11 +829,15 @@
     }
 
     function renderAll() {
-      renderDashboard();
-      renderMembers();
-      renderPayments();
-      renderAttendance();
-      renderJournal();
+      try {
+        renderDashboard();
+        renderMembers();
+        renderPayments();
+        renderAttendance();
+        renderJournal();
+      } catch (e) {
+        showErr(e && e.message ? e.message : String(e));
+      }
     }
 
     document.getElementById('jDate').value = todayISO();
