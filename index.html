@@ -334,7 +334,7 @@
 
       <div class="card">
         <div class="between">
-          <h2>Листа на членови (подредени по појас)</h2>
+          <h2>Филтри (подредени по појас)</h2>
           <div class="row">
             <select id="mStatusFilter" style="width:auto;" onchange="renderMembers()">
               <option value="all">Сите статуси</option>
@@ -344,7 +344,22 @@
             <input id="mSearch" placeholder="Пребарај..." style="max-width:180px;" oninput="renderMembers()" />
           </div>
         </div>
-        <div id="membersList" class="mt"></div>
+      </div>
+
+      <div class="card">
+        <div class="between">
+          <h2>Возрасни</h2>
+          <span id="adultsCountBadge" class="badge">0</span>
+        </div>
+        <div id="adultsMembersList" class="mt"></div>
+      </div>
+
+      <div class="card">
+        <div class="between">
+          <h2>Деца</h2>
+          <span id="kidsCountBadge" class="badge">0</span>
+        </div>
+        <div id="kidsMembersList" class="mt"></div>
       </div>
     </section>
 
@@ -504,6 +519,10 @@
       return status === 'paused' ? 'paused' : 'active';
     }
 
+    function normalizeGroup(group) {
+      return group === 'Деца' ? 'Деца' : 'Возрасни';
+    }
+
     function statusBadge(status) {
       return normalizeStatus(status) === 'paused'
         ? '<span class="badge paused-status">Во пауза</span>'
@@ -514,9 +533,9 @@
       const parts = String(dateStr || '').split('-').map(Number);
       if (parts.length !== 3) return 'other';
       const day = new Date(parts[0], parts[1] - 1, parts[2]).getDay();
-      if (day === 1 || day === 3) return 'gi';      // Понеделник, Среда
-      if (day === 5) return 'nogi';                 // Петок
-      if (day === 6) return 'openmat';              // Сабота (Опен мат Но-ги / ММА)
+      if (day === 1 || day === 3) return 'gi';
+      if (day === 5) return 'nogi';
+      if (day === 6) return 'openmat';
       return 'other';
     }
 
@@ -567,7 +586,7 @@
         if (!raw) return { members: [], payments: [], attendance: {}, sessionTypes: {}, journal: [], expenses: [] };
         const p = JSON.parse(raw);
         return {
-          members: Array.isArray(p.members) ? p.members.map(m => ({ ...m, status: normalizeStatus(m.status) })) : [],
+          members: Array.isArray(p.members) ? p.members.map(m => ({ ...m, group: normalizeGroup(m.group), status: normalizeStatus(m.status) })) : [],
           payments: Array.isArray(p.payments) ? p.payments : [],
           attendance: p.attendance && typeof p.attendance === 'object' ? p.attendance : {},
           sessionTypes: p.sessionTypes && typeof p.sessionTypes === 'object' ? p.sessionTypes : {},
@@ -597,7 +616,7 @@
       db.members.push({
         id: 'm_' + Date.now(),
         name,
-        group: document.getElementById('mGroup').value,
+        group: normalizeGroup(document.getElementById('mGroup').value),
         status: normalizeStatus(document.getElementById('mStatus').value),
         belt: document.getElementById('mBelt').value,
         stripes: Number(document.getElementById('mStripes').value) || 0,
@@ -621,7 +640,7 @@
       if (!m) return;
       document.getElementById('editMId').value = m.id;
       document.getElementById('editMName').value = m.name;
-      document.getElementById('editMGroup').value = m.group || 'Возрасни';
+      document.getElementById('editMGroup').value = normalizeGroup(m.group);
       document.getElementById('editMStatus').value = normalizeStatus(m.status);
       document.getElementById('editMBelt').value = m.belt || 'Бел';
       document.getElementById('editMStripes').value = String(m.stripes || 0);
@@ -638,7 +657,7 @@
       const m = db.members.find(x => x.id === id);
       if (!m) return;
       m.name = name;
-      m.group = document.getElementById('editMGroup').value;
+      m.group = normalizeGroup(document.getElementById('editMGroup').value);
       m.status = normalizeStatus(document.getElementById('editMStatus').value);
       m.belt = document.getElementById('editMBelt').value;
       m.stripes = Number(document.getElementById('editMStripes').value) || 0;
@@ -655,17 +674,12 @@
       renderAll();
     }
 
-    function renderMembers() {
-      const q = (document.getElementById('mSearch').value || '').toLowerCase();
-      const statusFilter = document.getElementById('mStatusFilter').value;
-      const wrap = document.getElementById('membersList');
-      const list = getSortedMembers(m => {
-        const matchesName = String(m.name || '').toLowerCase().includes(q);
-        const st = normalizeStatus(m.status);
-        const matchesStatus = statusFilter === 'all' || st === statusFilter;
-        return matchesName && matchesStatus;
-      });
-      if (!list.length) { wrap.innerHTML = '<div class="muted">Нема членови за прикажување.</div>'; return; }
+    function renderMembersGroup(list, targetId) {
+      const wrap = document.getElementById(targetId);
+      if (!list.length) {
+        wrap.innerHTML = '<div class="muted">Нема членови за прикажување.</div>';
+        return;
+      }
       wrap.innerHTML = list.map(m => {
         const isPaused = normalizeStatus(m.status) === 'paused';
         return `
@@ -674,7 +688,7 @@
               <strong>${m.name}</strong> ${statusBadge(m.status)}
               <div class="member-meta">
                 ${renderBeltChip(m.belt, m.stripes)}
-                <span class="muted">${m.group} • ${m.belt} (${m.stripes}) • ${fmtMoney(m.fee)}</span>
+                <span class="muted">${normalizeGroup(m.group)} • ${m.belt} (${m.stripes}) • ${fmtMoney(m.fee)}</span>
               </div>
             </div>
             <div class="row">
@@ -685,6 +699,26 @@
           </div>
         `;
       }).join('');
+    }
+
+    function renderMembers() {
+      const q = (document.getElementById('mSearch').value || '').toLowerCase();
+      const statusFilter = document.getElementById('mStatusFilter').value;
+      const list = getSortedMembers(m => {
+        const matchesName = String(m.name || '').toLowerCase().includes(q);
+        const st = normalizeStatus(m.status);
+        const matchesStatus = statusFilter === 'all' || st === statusFilter;
+        return matchesName && matchesStatus;
+      });
+
+      const adults = list.filter(m => normalizeGroup(m.group) === 'Возрасни');
+      const kids = list.filter(m => normalizeGroup(m.group) === 'Деца');
+
+      document.getElementById('adultsCountBadge').textContent = String(adults.length);
+      document.getElementById('kidsCountBadge').textContent = String(kids.length);
+
+      renderMembersGroup(adults, 'adultsMembersList');
+      renderMembersGroup(kids, 'kidsMembersList');
     }
 
     function togglePayment(memberId, month, amount) {
@@ -744,7 +778,7 @@
               <strong>${m.name}</strong> ${statusBadge(m.status)}
               <div class="member-meta">
                 ${renderBeltChip(m.belt, m.stripes)}
-                <span class="muted">${fmtMoney(m.fee)}</span>
+                <span class="muted">${normalizeGroup(m.group)} • ${fmtMoney(m.fee)}</span>
                 ${paid ? '<span class="badge paid">Платено</span>' : '<span class="badge unpaid">Неплатено</span>'}
               </div>
             </div>
@@ -824,9 +858,7 @@
       }
 
       const countsByMember = {};
-      sorted.forEach(m => {
-        countsByMember[m.id] = { gi: 0, nogi: 0, openmat: 0, total: 0 };
-      });
+      sorted.forEach(m => { countsByMember[m.id] = { gi: 0, nogi: 0, openmat: 0, total: 0 }; });
 
       Object.keys(db.attendance || {}).forEach(dateKey => {
         if (!dateKey.startsWith(month + '-')) return;
@@ -873,7 +905,7 @@
           <div class="list-item ${isPaused ? 'paused' : ''}">
             <div>
               <strong>${m.name}</strong> ${statusBadge(m.status)}
-              <div class="member-meta">${renderBeltChip(m.belt, m.stripes)}<span class="muted">(${m.group})</span></div>
+              <div class="member-meta">${renderBeltChip(m.belt, m.stripes)}<span class="muted">(${normalizeGroup(m.group)})</span></div>
             </div>
             <button class="${isIn ? 'success' : 'secondary'} small" onclick="toggleAttendance('${date}','${m.id}')">${isIn ? 'Присутен ✓' : 'Означи'}</button>
           </div>
@@ -953,16 +985,23 @@
       const t = getMonthTotals(month);
       const todayArr = db.attendance[todayISO()];
       const todayCount = Array.isArray(todayArr) ? todayArr.length : 0;
-      const activeCount = db.members.filter(m => normalizeStatus(m.status) === 'active').length;
-      const pausedCount = db.members.length - activeCount;
+
+      const adults = db.members.filter(m => normalizeGroup(m.group) === 'Возрасни');
+      const kids = db.members.filter(m => normalizeGroup(m.group) === 'Деца');
+      const adultsActive = adults.filter(m => normalizeStatus(m.status) === 'active').length;
+      const adultsPaused = adults.length - adultsActive;
+      const kidsActive = kids.filter(m => normalizeStatus(m.status) === 'active').length;
+      const kidsPaused = kids.length - kidsActive;
 
       document.getElementById('dashStats').innerHTML = `
-        <div class="stat-box"><div class="stat-label">Активни членови</div><div class="stat-val">${activeCount} <span class="muted">(${pausedCount} пауза)</span></div></div>
+        <div class="stat-box"><div class="stat-label">Возрасни (активни)</div><div class="stat-val">${adultsActive} <span class="muted">(${adultsPaused} пауза)</span></div></div>
+        <div class="stat-box"><div class="stat-label">Деца (активни)</div><div class="stat-val">${kidsActive} <span class="muted">(${kidsPaused} пауза)</span></div></div>
         <div class="stat-box"><div class="stat-label">Денес присутни</div><div class="stat-val amber">${todayCount}</div></div>
         <div class="stat-box"><div class="stat-label">Приходи (${month})</div><div class="stat-val green">${fmtMoney(t.income)}</div></div>
         <div class="stat-box"><div class="stat-label">Профит (${month})</div><div class="stat-val ${t.profit >= 0 ? 'blue' : 'red'}">${fmtMoney(t.profit)}</div></div>
       `;
-      document.getElementById('dashMonthSummary').textContent = `За ${month}: приходи ${fmtMoney(t.income)}, расходи ${fmtMoney(t.expenses)}, нето профит ${fmtMoney(t.profit)}.`;
+      document.getElementById('dashMonthSummary').textContent =
+        `Возрасни: ${adultsActive} активни (${adultsPaused} пауза) • Деца: ${kidsActive} активни (${kidsPaused} пауза) • За ${month}: приходи ${fmtMoney(t.income)}, расходи ${fmtMoney(t.expenses)}, нето профит ${fmtMoney(t.profit)}.`;
     }
 
     function exportData() {
@@ -981,7 +1020,7 @@
         try {
           const p = JSON.parse(ev.target.result);
           db = {
-            members: Array.isArray(p.members) ? p.members.map(m => ({ ...m, status: normalizeStatus(m.status) })) : [],
+            members: Array.isArray(p.members) ? p.members.map(m => ({ ...m, group: normalizeGroup(m.group), status: normalizeStatus(m.status) })) : [],
             payments: Array.isArray(p.payments) ? p.payments : [],
             attendance: p.attendance && typeof p.attendance === 'object' ? p.attendance : {},
             sessionTypes: p.sessionTypes && typeof p.sessionTypes === 'object' ? p.sessionTypes : {},
