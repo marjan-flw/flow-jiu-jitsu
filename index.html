@@ -479,13 +479,41 @@
               <option value="openmat">Опен мат (Саб)</option>
               <option value="other">Дополнително</option>
             </select>
+            <select id="attGroupFilter" style="width:auto;" onchange="renderAttendance()">
+              <option value="all">Сите групи</option>
+              <option value="Возрасни">Возрасни</option>
+              <option value="Деца">Деца</option>
+            </select>
           </div>
         </div>
         <div class="row mt">
           <input id="guestName" placeholder="Име на гостин..." style="max-width:220px;" />
           <button class="secondary" onclick="addGuestAttendance()">+ Додај гостин</button>
         </div>
-        <div id="attendanceList" class="mt"></div>
+      </div>
+
+      <div id="attAdultsCard" class="card">
+        <div class="between">
+          <h2>Возрасни</h2>
+          <span id="attAdultsBadge" class="badge">0</span>
+        </div>
+        <div id="attAdultsList" class="mt"></div>
+      </div>
+
+      <div id="attKidsCard" class="card">
+        <div class="between">
+          <h2>Деца</h2>
+          <span id="attKidsBadge" class="badge">0</span>
+        </div>
+        <div id="attKidsList" class="mt"></div>
+      </div>
+
+      <div id="attGuestsCard" class="card hidden">
+        <div class="between">
+          <h2>Гости</h2>
+          <span id="attGuestsBadge" class="badge guest">0</span>
+        </div>
+        <div id="attGuestsList" class="mt"></div>
       </div>
 
       <div class="card">
@@ -976,6 +1004,27 @@
       renderDashboard();
     }
 
+    function renderAttendanceGroup(list, present, date, targetId) {
+      const wrap = document.getElementById(targetId);
+      if (!list.length) {
+        wrap.innerHTML = '<div class="muted">Нема членови за прикажување.</div>';
+        return;
+      }
+      wrap.innerHTML = list.map(m => {
+        const isIn = present.includes(m.id);
+        const isPaused = normalizeStatus(m.status) === 'paused';
+        return `
+          <div class="list-item ${isPaused ? 'paused' : ''}">
+            <div>
+              <strong>${m.name}</strong> ${statusBadge(m.status)}
+              <div class="member-meta">${renderBeltChip(m.belt, m.stripes)}<span class="muted">(${normalizeGroup(m.group)})</span></div>
+            </div>
+            <button class="${isIn ? 'success' : 'secondary'} small" onclick="toggleAttendance('${date}','${m.id}')">${isIn ? 'Присутен ✓' : 'Означи'}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderMemberAttendanceSummary() {
       const monthEl = document.getElementById('attSummaryMonth');
       if (!monthEl.value) monthEl.value = currentMonthISO();
@@ -1026,29 +1075,33 @@
       const date = dateEl.value;
       document.getElementById('attType').value = getSessionTypeForDate(date);
 
+      const groupFilter = document.getElementById('attGroupFilter').value;
       const present = Array.isArray(db.attendance[date]) ? db.attendance[date] : [];
-      const sorted = getSortedMembers();
 
-      let html = sorted.map(m => {
-        const isIn = present.includes(m.id);
-        const isPaused = normalizeStatus(m.status) === 'paused';
-        return `
-          <div class="list-item ${isPaused ? 'paused' : ''}">
-            <div>
-              <strong>${m.name}</strong> ${statusBadge(m.status)}
-              <div class="member-meta">${renderBeltChip(m.belt, m.stripes)}<span class="muted">(${normalizeGroup(m.group)})</span></div>
-            </div>
-            <button class="${isIn ? 'success' : 'secondary'} small" onclick="toggleAttendance('${date}','${m.id}')">${isIn ? 'Присутен ✓' : 'Означи'}</button>
-          </div>
-        `;
+      const adults = getSortedMembers(m => normalizeGroup(m.group) === 'Возрасни');
+      const kids = getSortedMembers(m => normalizeGroup(m.group) === 'Деца');
+
+      document.getElementById('attAdultsCard').classList.toggle('hidden', groupFilter === 'Деца');
+      document.getElementById('attKidsCard').classList.toggle('hidden', groupFilter === 'Возрасни');
+
+      const adultsPresentCount = adults.filter(m => present.includes(m.id)).length;
+      const kidsPresentCount = kids.filter(m => present.includes(m.id)).length;
+
+      document.getElementById('attAdultsBadge').textContent = `${adultsPresentCount} / ${adults.length}`;
+      document.getElementById('attKidsBadge').textContent = `${kidsPresentCount} / ${kids.length}`;
+
+      renderAttendanceGroup(adults, present, date, 'attAdultsList');
+      renderAttendanceGroup(kids, present, date, 'attKidsList');
+
+      const guests = present.filter(x => String(x).startsWith('guest:'));
+      const guestsCard = document.getElementById('attGuestsCard');
+      guestsCard.classList.toggle('hidden', guests.length === 0);
+      document.getElementById('attGuestsBadge').textContent = String(guests.length);
+      document.getElementById('attGuestsList').innerHTML = guests.map(g => {
+        const gName = g.replace('guest:', '');
+        return `<div class="list-item"><div><strong>${gName}</strong> <span class="badge guest">Гостин</span></div><button class="danger small" onclick="toggleAttendance('${date}','${g}')">Тргни</button></div>`;
       }).join('');
 
-      present.filter(x => String(x).startsWith('guest:')).forEach(g => {
-        const gName = g.replace('guest:', '');
-        html += `<div class="list-item"><div><strong>${gName}</strong> <span class="badge guest">Гостин</span></div><button class="danger small" onclick="toggleAttendance('${date}','${g}')">Тргни</button></div>`;
-      });
-
-      document.getElementById('attendanceList').innerHTML = html || '<div class="muted">Нема внесено членови.</div>';
       renderMemberAttendanceSummary();
       renderAttendanceChart();
     }
