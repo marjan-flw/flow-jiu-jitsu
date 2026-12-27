@@ -126,7 +126,7 @@
     .jump-btn:hover { border-color: var(--accent); color: #fff; }
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -142,6 +142,84 @@
     .stat-val.red { color: var(--danger); }
     .stat-val.amber { color: var(--warn); }
     .stat-val.blue { color: var(--accent); }
+
+    .capacity-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .capacity-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      flex: 0 0 92px;
+      display: grid;
+      place-items: center;
+    }
+    .ring-wrap svg {
+      width: 92px;
+      height: 92px;
+      transform: rotate(-90deg);
+    }
+    .ring-bg {
+      fill: none;
+      stroke: var(--panel-2);
+      stroke-width: 9;
+    }
+    .ring-fill {
+      fill: none;
+      stroke-width: 9;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s ease;
+    }
+    .ring-text {
+      position: absolute;
+      text-align: center;
+      line-height: 1.1;
+    }
+    .ring-pct {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .ring-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .capacity-info h3 {
+      margin: 0 0 4px 0;
+      font-size: 15px;
+    }
+    .capacity-main {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .capacity-lines {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .capacity-free {
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+    .capacity-free.full {
+      color: var(--danger);
+    }
+
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -321,10 +399,7 @@
 
     <section id="dashboard" class="section active">
       <div class="stats-grid" id="dashStats"></div>
-      <div class="card">
-        <h2>Брз преглед за тековен месец</h2>
-        <div id="dashMonthSummary" class="muted"></div>
-      </div>
+      <div class="capacity-grid" id="dashCapacity"></div>
     </section>
 
     <section id="members" class="section">
@@ -1319,8 +1394,41 @@
       renderJournalGroup('Деца', 'jKidsReminder', 'journalKidsList');
     }
 
+    function buildCapacityRing(title, count, max, active, paused, color) {
+      const radius = 36;
+      const circumference = 2 * Math.PI * radius;
+      const ratio = max > 0 ? Math.min(1, count / max) : 0;
+      const pct = Math.round(ratio * 100);
+      const offset = circumference * (1 - ratio);
+      const free = Math.max(0, max - count);
+      const ringColor = count >= max ? 'var(--danger)' : color;
+
+      return `
+        <div class="capacity-card">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 92 92" aria-hidden="true">
+              <circle class="ring-bg" cx="46" cy="46" r="${radius}"></circle>
+              <circle class="ring-fill" cx="46" cy="46" r="${radius}"
+                stroke="${ringColor}"
+                stroke-dasharray="${circumference.toFixed(2)}"
+                stroke-dashoffset="${offset.toFixed(2)}"></svg>
+            </svg>
+            <div class="ring-text">
+              <div class="ring-pct">${pct}%</div>
+              <div class="ring-sub">${count}/${max}</div>
+            </div>
+          </div>
+          <div class="capacity-info">
+            <h3>${title}</h3>
+            <div class="capacity-main">${active} <span class="muted">активни</span></div>
+            <div class="capacity-lines">${paused} во пауза • Вкупно ${count} од ${max}</div>
+            <div class="capacity-free ${free === 0 ? 'full' : ''}">Слободни места: ${free}</div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderDashboard() {
-      const month = currentMonthISO();
       const todayArr = db.attendance[todayISO()];
       const todayCount = Array.isArray(todayArr) ? todayArr.length : 0;
 
@@ -1335,20 +1443,26 @@
       const kids = db.members.filter(m => normalizeGroup(m.group) === 'Деца');
       const adultsActive = adults.filter(m => normalizeStatus(m.status) === 'active').length;
       const adultsPaused = adults.length - adultsActive;
-      const adultsFree = Math.max(0, MAX_ADULTS - adults.length);
 
       const kidsActive = kids.filter(m => normalizeStatus(m.status) === 'active').length;
       const kidsPaused = kids.length - kidsActive;
-      const kidsFree = Math.max(0, MAX_KIDS - kids.length);
 
       document.getElementById('dashStats').innerHTML = `
-        <div class="stat-box"><div class="stat-label">Вкупно членови</div><div class="stat-val">${totalMembers} <span class="muted">(${totalActive} акт. / ${totalPaused} пауза)</span></div></div>
-        <div class="stat-box"><div class="stat-label">Возрасни (активни)</div><div class="stat-val">${adultsActive} <span class="muted">(${adultsPaused} пауза • ${adultsFree}/${MAX_ADULTS} слободни)</span></div></div>
-        <div class="stat-box"><div class="stat-label">Деца (активни)</div><div class="stat-val">${kidsActive} <span class="muted">(${kidsPaused} пауза • ${kidsFree}/${MAX_KIDS} слободни)</span></div></div>
-        <div class="stat-box"><div class="stat-label">Денес присутни</div><div class="stat-val amber">${todayCount}</div></div>
+        <div class="stat-box">
+          <div class="stat-label">Вкупно членови</div>
+          <div class="stat-val">${totalMembers}</div>
+          <div class="muted" style="margin-top:4px;">${totalActive} активни • ${totalPaused} пауза</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Денес присутни</div>
+          <div class="stat-val amber">${todayCount}</div>
+          <div class="muted" style="margin-top:4px;">${todayISO()}</div>
+        </div>
       `;
-      document.getElementById('dashMonthSummary').textContent =
-        `Вкупно членови: ${totalMembers} • Возрасни: ${adults.length}/${MAX_ADULTS} (слободни: ${adultsFree}) • Деца: ${kids.length}/${MAX_KIDS} (слободни: ${kidsFree}) • Месец: ${month}.`;
+
+      document.getElementById('dashCapacity').innerHTML =
+        buildCapacityRing('Возрасни', adults.length, MAX_ADULTS, adultsActive, adultsPaused, 'var(--accent)') +
+        buildCapacityRing('Деца', kids.length, MAX_KIDS, kidsActive, kidsPaused, 'var(--accent-2)');
     }
 
     function exportData() {
