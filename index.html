@@ -587,9 +587,10 @@
           <div class="row">
             <input type="date" id="attDate" style="width:auto;" onchange="onAttDateChange()" />
             <select id="attType" style="width:auto;" onchange="onAttTypeChange()">
-              <option value="gi">Ги (Пон / Сре)</option>
-              <option value="nogi">Но-ги (Пет)</option>
-              <option value="openmat">Опен мат (Саб)</option>
+              <option value="gi">Ги</option>
+              <option value="mma">ММА (Деца)</option>
+              <option value="nogi">Но-ги (Возрасни)</option>
+              <option value="openmat">Опен мат (Возрасни)</option>
               <option value="other">Дополнително</option>
             </select>
             <select id="attGroupFilter" style="width:auto;" onchange="renderAttendance()">
@@ -666,7 +667,7 @@
 
       <div id="attSummaryKidsCard" class="card">
         <div class="between">
-          <h2>Деца — месечна статистика</h2>
+          <h2>Деца — месечна статистика (2x неделно: Ги / ММА)</h2>
           <span id="attSummaryKidsBadge" class="badge">0</span>
         </div>
         <div class="table-wrap mt">
@@ -675,8 +676,7 @@
               <tr>
                 <th>Член</th>
                 <th class="num">Ги</th>
-                <th class="num">Но-ги</th>
-                <th class="num">Опен мат</th>
+                <th class="num">ММА</th>
                 <th class="num">Вкупно</th>
               </tr>
             </thead>
@@ -797,7 +797,7 @@
 
     function getSessionTypeForDate(dateStr) {
       const saved = db.sessionTypes && db.sessionTypes[dateStr];
-      if (saved === 'gi' || saved === 'nogi' || saved === 'openmat' || saved === 'other') return saved;
+      if (saved === 'gi' || saved === 'mma' || saved === 'nogi' || saved === 'openmat' || saved === 'other') return saved;
       return defaultSessionTypeForDate(dateStr);
     }
 
@@ -1209,7 +1209,7 @@
       }).join('');
     }
 
-    function renderSummaryTableForGroup(list, countsByMember, tbodyId, badgeId) {
+    function renderSummaryTableForAdults(list, countsByMember, tbodyId, badgeId) {
       const tbody = document.getElementById(tbodyId);
       const badge = document.getElementById(badgeId);
       if (badge) badge.textContent = String(list.length);
@@ -1220,13 +1220,36 @@
       }
 
       tbody.innerHTML = list.map(m => {
-        const c = countsByMember[m.id] || { gi: 0, nogi: 0, openmat: 0, total: 0 };
+        const c = countsByMember[m.id] || { gi: 0, nogi: 0, openmat: 0, mma: 0, total: 0 };
         return `
           <tr>
             <td><strong>${m.name}</strong></td>
             <td class="num">${c.gi}</td>
             <td class="num">${c.nogi}</td>
             <td class="num">${c.openmat}</td>
+            <td class="num"><strong>${c.total}</strong></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderSummaryTableForKids(list, countsByMember, tbodyId, badgeId) {
+      const tbody = document.getElementById(tbodyId);
+      const badge = document.getElementById(badgeId);
+      if (badge) badge.textContent = String(list.length);
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="muted">Нема внесено членови.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(m => {
+        const c = countsByMember[m.id] || { gi: 0, mma: 0, total: 0 };
+        return `
+          <tr>
+            <td><strong>${m.name}</strong></td>
+            <td class="num">${c.gi}</td>
+            <td class="num">${c.mma}</td>
             <td class="num"><strong>${c.total}</strong></td>
           </tr>
         `;
@@ -1246,7 +1269,7 @@
       document.getElementById('attSummaryKidsCard').classList.toggle('hidden', groupFilter === 'Возрасни');
 
       const countsByMember = {};
-      [...adults, ...kids].forEach(m => { countsByMember[m.id] = { gi: 0, nogi: 0, openmat: 0, total: 0 }; });
+      [...adults, ...kids].forEach(m => { countsByMember[m.id] = { gi: 0, nogi: 0, openmat: 0, mma: 0, total: 0 }; });
 
       Object.keys(db.attendance || {}).forEach(dateKey => {
         if (!dateKey.startsWith(month + '-')) return;
@@ -1259,12 +1282,13 @@
           if (type === 'gi') c.gi++;
           else if (type === 'nogi') c.nogi++;
           else if (type === 'openmat') c.openmat++;
+          else if (type === 'mma') c.mma++;
           c.total++;
         });
       });
 
-      renderSummaryTableForGroup(adults, countsByMember, 'memberAttendanceSummaryAdultsBody', 'attSummaryAdultsBadge');
-      renderSummaryTableForGroup(kids, countsByMember, 'memberAttendanceSummaryKidsBody', 'attSummaryKidsBadge');
+      renderSummaryTableForAdults(adults, countsByMember, 'memberAttendanceSummaryAdultsBody', 'attSummaryAdultsBadge');
+      renderSummaryTableForKids(kids, countsByMember, 'memberAttendanceSummaryKidsBody', 'attSummaryKidsBadge');
     }
 
     function renderAttendance() {
