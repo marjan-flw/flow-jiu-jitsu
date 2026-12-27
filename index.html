@@ -1321,9 +1321,11 @@
 
     function renderDashboard() {
       const month = currentMonthISO();
-      const t = getMonthTotals(month);
       const todayArr = db.attendance[todayISO()];
       const todayCount = Array.isArray(todayArr) ? todayArr.length : 0;
+
+      const MAX_ADULTS = 25;
+      const MAX_KIDS = 15;
 
       const totalMembers = db.members.length;
       const totalActive = db.members.filter(m => normalizeStatus(m.status) === 'active').length;
@@ -1333,19 +1335,20 @@
       const kids = db.members.filter(m => normalizeGroup(m.group) === 'Деца');
       const adultsActive = adults.filter(m => normalizeStatus(m.status) === 'active').length;
       const adultsPaused = adults.length - adultsActive;
+      const adultsFree = Math.max(0, MAX_ADULTS - adults.length);
+
       const kidsActive = kids.filter(m => normalizeStatus(m.status) === 'active').length;
       const kidsPaused = kids.length - kidsActive;
+      const kidsFree = Math.max(0, MAX_KIDS - kids.length);
 
       document.getElementById('dashStats').innerHTML = `
         <div class="stat-box"><div class="stat-label">Вкупно членови</div><div class="stat-val">${totalMembers} <span class="muted">(${totalActive} акт. / ${totalPaused} пауза)</span></div></div>
-        <div class="stat-box"><div class="stat-label">Возрасни (активни)</div><div class="stat-val">${adultsActive} <span class="muted">(${adultsPaused} пауза)</span></div></div>
-        <div class="stat-box"><div class="stat-label">Деца (активни)</div><div class="stat-val">${kidsActive} <span class="muted">(${kidsPaused} пауза)</span></div></div>
+        <div class="stat-box"><div class="stat-label">Возрасни (активни)</div><div class="stat-val">${adultsActive} <span class="muted">(${adultsPaused} пауза • ${adultsFree}/${MAX_ADULTS} слободни)</span></div></div>
+        <div class="stat-box"><div class="stat-label">Деца (активни)</div><div class="stat-val">${kidsActive} <span class="muted">(${kidsPaused} пауза • ${kidsFree}/${MAX_KIDS} слободни)</span></div></div>
         <div class="stat-box"><div class="stat-label">Денес присутни</div><div class="stat-val amber">${todayCount}</div></div>
-        <div class="stat-box"><div class="stat-label">Приходи (${month})</div><div class="stat-val green">${fmtMoney(t.income)}</div></div>
-        <div class="stat-box"><div class="stat-label">Профит (${month})</div><div class="stat-val ${t.profit >= 0 ? 'blue' : 'red'}">${fmtMoney(t.profit)}</div></div>
       `;
       document.getElementById('dashMonthSummary').textContent =
-        `Вкупно членови: ${totalMembers} (Возрасни: ${adults.length}, Деца: ${kids.length}) • За ${month}: приходи ${fmtMoney(t.income)} (возрасни ${fmtMoney(t.adultsIncome)}, деца ${fmtMoney(t.kidsIncome)}, доп. ${fmtMoney(t.extraIncome)}), расходи ${fmtMoney(t.expenses)}, нето профит ${fmtMoney(t.profit)}.`;
+        `Вкупно членови: ${totalMembers} • Возрасни: ${adults.length}/${MAX_ADULTS} (слободни: ${adultsFree}) • Деца: ${kids.length}/${MAX_KIDS} (слободни: ${kidsFree}) • Месец: ${month}.`;
     }
 
     function exportData() {
