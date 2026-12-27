@@ -91,6 +91,22 @@
       scroll-margin-top: 132px;
     }
     .card h2 { margin: 0 0 12px 0; font-size: 16px; }
+    .reminder-box {
+      background: rgba(79, 110, 247, 0.11);
+      border: 1px solid rgba(79, 110, 247, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .reminder-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #93c5fd;
+      margin-bottom: 4px;
+    }
     .jump-bar {
       display: flex;
       gap: 6px;
@@ -541,7 +557,21 @@
       <div class="card">
         <div class="between">
           <h2>Месечна статистика по член</h2>
-          <input type="month" id="attSummaryMonth" style="width:auto;" onchange="renderMemberAttendanceSummary()" />
+          <div class="row">
+            <select id="attSummaryGroupFilter" style="width:auto;" onchange="renderMemberAttendanceSummary()">
+              <option value="all">Сите групи</option>
+              <option value="Возрасни">Возрасни</option>
+              <option value="Деца">Деца</option>
+            </select>
+            <input type="month" id="attSummaryMonth" style="width:auto;" onchange="renderMemberAttendanceSummary()" />
+          </div>
+        </div>
+      </div>
+
+      <div id="attSummaryAdultsCard" class="card">
+        <div class="between">
+          <h2>Возрасни — месечна статистика</h2>
+          <span id="attSummaryAdultsBadge" class="badge">0</span>
         </div>
         <div class="table-wrap mt">
           <table>
@@ -554,7 +584,28 @@
                 <th class="num">Вкупно</th>
               </tr>
             </thead>
-            <tbody id="memberAttendanceSummaryBody"></tbody>
+            <tbody id="memberAttendanceSummaryAdultsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="attSummaryKidsCard" class="card">
+        <div class="between">
+          <h2>Деца — месечна статистика</h2>
+          <span id="attSummaryKidsBadge" class="badge">0</span>
+        </div>
+        <div class="table-wrap mt">
+          <table>
+            <thead>
+              <tr>
+                <th>Член</th>
+                <th class="num">Ги</th>
+                <th class="num">Но-ги</th>
+                <th class="num">Опен мат</th>
+                <th class="num">Вкупно</th>
+              </tr>
+            </thead>
+            <tbody id="memberAttendanceSummaryKidsBody"></tbody>
           </table>
         </div>
       </div>
@@ -571,17 +622,33 @@
 
     <section id="journal" class="section">
       <div class="card">
-        <h2>Забележи тренинг / техника</h2>
+        <h2>Возрасни — тренинг / техника</h2>
+        <div id="jAdultsReminder" class="reminder-box"></div>
         <div class="form-grid">
-          <div><label>Датум</label><input id="jDate" type="date" /></div>
-          <div><label>Наслов / Фокус</label><input id="jTitle" placeholder="пр. Guard passing" /></div>
+          <div><label>Датум</label><input id="jAdultsDate" type="date" /></div>
+          <div><label>Наслов / Фокус</label><input id="jAdultsTitle" placeholder="пр. Guard passing" /></div>
         </div>
-        <div class="mt"><label>Белешки</label><textarea id="jNotes" rows="3"></textarea></div>
-        <div class="mt"><button onclick="addJournal()">+ Зачувај запис</button></div>
+        <div class="mt"><label>Белешки</label><textarea id="jAdultsNotes" rows="3"></textarea></div>
+        <div class="mt"><button onclick="addJournal('Возрасни')">+ Зачувај запис (Возрасни)</button></div>
       </div>
       <div class="card">
-        <h2>Историја на тренинзи</h2>
-        <div id="journalList"></div>
+        <h2>Историја на тренинзи — Возрасни</h2>
+        <div id="journalAdultsList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Деца — тренинг / техника</h2>
+        <div id="jKidsReminder" class="reminder-box"></div>
+        <div class="form-grid">
+          <div><label>Датум</label><input id="jKidsDate" type="date" /></div>
+          <div><label>Наслов / Фокус</label><input id="jKidsTitle" placeholder="пр. Координација и бегства" /></div>
+        </div>
+        <div class="mt"><label>Белешки</label><textarea id="jKidsNotes" rows="3"></textarea></div>
+        <div class="mt"><button onclick="addJournal('Деца')">+ Зачувај запис (Деца)</button></div>
+      </div>
+      <div class="card">
+        <h2>Историја на тренинзи — Деца</h2>
+        <div id="journalKidsList"></div>
       </div>
     </section>
   </main>
@@ -705,7 +772,7 @@
           extraIncome: Array.isArray(p.extraIncome) ? p.extraIncome : [],
           attendance: p.attendance && typeof p.attendance === 'object' ? p.attendance : {},
           sessionTypes: p.sessionTypes && typeof p.sessionTypes === 'object' ? p.sessionTypes : {},
-          journal: Array.isArray(p.journal) ? p.journal : [],
+          journal: Array.isArray(p.journal) ? p.journal.map(j => ({ ...j, group: normalizeGroup(j.group) })) : [],
           expenses: Array.isArray(p.expenses) ? p.expenses : []
         };
       } catch {
@@ -1067,20 +1134,44 @@
       }).join('');
     }
 
-    function renderMemberAttendanceSummary() {
-      const monthEl = document.getElementById('attSummaryMonth');
-      if (!monthEl.value) monthEl.value = currentMonthISO();
-      const month = monthEl.value;
-      const sorted = getSortedMembers();
-      const tbody = document.getElementById('memberAttendanceSummaryBody');
+    function renderSummaryTableForGroup(list, countsByMember, tbodyId, badgeId) {
+      const tbody = document.getElementById(tbodyId);
+      const badge = document.getElementById(badgeId);
+      if (badge) badge.textContent = String(list.length);
 
-      if (!sorted.length) {
+      if (!list.length) {
         tbody.innerHTML = '<tr><td colspan="5" class="muted">Нема внесено членови.</td></tr>';
         return;
       }
 
+      tbody.innerHTML = list.map(m => {
+        const c = countsByMember[m.id] || { gi: 0, nogi: 0, openmat: 0, total: 0 };
+        return `
+          <tr>
+            <td><strong>${m.name}</strong></td>
+            <td class="num">${c.gi}</td>
+            <td class="num">${c.nogi}</td>
+            <td class="num">${c.openmat}</td>
+            <td class="num"><strong>${c.total}</strong></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderMemberAttendanceSummary() {
+      const monthEl = document.getElementById('attSummaryMonth');
+      if (!monthEl.value) monthEl.value = currentMonthISO();
+      const month = monthEl.value;
+      const groupFilter = document.getElementById('attSummaryGroupFilter').value;
+
+      const adults = getSortedMembers(m => normalizeGroup(m.group) === 'Возрасни');
+      const kids = getSortedMembers(m => normalizeGroup(m.group) === 'Деца');
+
+      document.getElementById('attSummaryAdultsCard').classList.toggle('hidden', groupFilter === 'Деца');
+      document.getElementById('attSummaryKidsCard').classList.toggle('hidden', groupFilter === 'Возрасни');
+
       const countsByMember = {};
-      sorted.forEach(m => { countsByMember[m.id] = { gi: 0, nogi: 0, openmat: 0, total: 0 }; });
+      [...adults, ...kids].forEach(m => { countsByMember[m.id] = { gi: 0, nogi: 0, openmat: 0, total: 0 }; });
 
       Object.keys(db.attendance || {}).forEach(dateKey => {
         if (!dateKey.startsWith(month + '-')) return;
@@ -1097,18 +1188,8 @@
         });
       });
 
-      tbody.innerHTML = sorted.map(m => {
-        const c = countsByMember[m.id] || { gi: 0, nogi: 0, openmat: 0, total: 0 };
-        return `
-          <tr>
-            <td><strong>${m.name}</strong></td>
-            <td class="num">${c.gi}</td>
-            <td class="num">${c.nogi}</td>
-            <td class="num">${c.openmat}</td>
-            <td class="num"><strong>${c.total}</strong></td>
-          </tr>
-        `;
-      }).join('');
+      renderSummaryTableForGroup(adults, countsByMember, 'memberAttendanceSummaryAdultsBody', 'attSummaryAdultsBadge');
+      renderSummaryTableForGroup(kids, countsByMember, 'memberAttendanceSummaryKidsBody', 'attSummaryKidsBadge');
     }
 
     function renderAttendance() {
@@ -1180,12 +1261,23 @@
       }).join('');
     }
 
-    function addJournal() {
-      const title = document.getElementById('jTitle').value.trim();
+    function addJournal(group) {
+      const isKids = normalizeGroup(group) === 'Деца';
+      const titleEl = document.getElementById(isKids ? 'jKidsTitle' : 'jAdultsTitle');
+      const dateEl = document.getElementById(isKids ? 'jKidsDate' : 'jAdultsDate');
+      const notesEl = document.getElementById(isKids ? 'jKidsNotes' : 'jAdultsNotes');
+
+      const title = titleEl.value.trim();
       if (!title) return alert('Внеси наслов.');
-      db.journal.unshift({ id: 'j_' + Date.now(), date: document.getElementById('jDate').value || todayISO(), title, notes: document.getElementById('jNotes').value.trim() });
-      document.getElementById('jTitle').value = '';
-      document.getElementById('jNotes').value = '';
+      db.journal.unshift({
+        id: 'j_' + Date.now(),
+        group: isKids ? 'Деца' : 'Возрасни',
+        date: dateEl.value || todayISO(),
+        title,
+        notes: notesEl.value.trim()
+      });
+      titleEl.value = '';
+      notesEl.value = '';
       saveData();
       renderJournal();
     }
@@ -1196,14 +1288,35 @@
       renderJournal();
     }
 
-    function renderJournal() {
-      const wrap = document.getElementById('journalList');
-      wrap.innerHTML = db.journal.length ? db.journal.map(j => `
+    function renderJournalGroup(group, reminderId, listId) {
+      const items = db.journal.filter(j => normalizeGroup(j.group) === group);
+      const reminderEl = document.getElementById(reminderId);
+      const listEl = document.getElementById(listId);
+
+      if (!items.length) {
+        reminderEl.innerHTML = `<div class="reminder-title">Потсетник — претходен тренинг (${group})</div><div class="muted">Нема претходен запис за оваа група.</div>`;
+        listEl.innerHTML = '<div class="muted">Нема записи во дневникот.</div>';
+        return;
+      }
+
+      const last = items[0];
+      reminderEl.innerHTML = `
+        <div class="reminder-title">Потсетник — претходен тренинг (${group})</div>
+        <div><strong>${last.title}</strong> <span class="muted">(${last.date})</span></div>
+        ${last.notes ? `<div class="muted" style="margin-top:4px;color:var(--text);">${last.notes}</div>` : ''}
+      `;
+
+      listEl.innerHTML = items.map(j => `
         <div class="list-item" style="align-items:flex-start;">
           <div><strong>${j.title}</strong><div class="muted">${j.date}</div>${j.notes ? `<div style="margin-top:4px;font-size:13px;">${j.notes}</div>` : ''}</div>
           <button class="danger small" onclick="deleteJournal('${j.id}')">Избриши</button>
         </div>
-      `).join('') : '<div class="muted">Нема записи во дневникот.</div>';
+      `).join('');
+    }
+
+    function renderJournal() {
+      renderJournalGroup('Возрасни', 'jAdultsReminder', 'journalAdultsList');
+      renderJournalGroup('Деца', 'jKidsReminder', 'journalKidsList');
     }
 
     function renderDashboard() {
@@ -1256,7 +1369,7 @@
             extraIncome: Array.isArray(p.extraIncome) ? p.extraIncome : [],
             attendance: p.attendance && typeof p.attendance === 'object' ? p.attendance : {},
             sessionTypes: p.sessionTypes && typeof p.sessionTypes === 'object' ? p.sessionTypes : {},
-            journal: Array.isArray(p.journal) ? p.journal : [],
+            journal: Array.isArray(p.journal) ? p.journal.map(j => ({ ...j, group: normalizeGroup(j.group) })) : [],
             expenses: Array.isArray(p.expenses) ? p.expenses : []
           };
           saveData();
@@ -1281,7 +1394,8 @@
       }
     }
 
-    document.getElementById('jDate').value = todayISO();
+    document.getElementById('jAdultsDate').value = todayISO();
+    document.getElementById('jKidsDate').value = todayISO();
     document.getElementById('iDate').value = todayISO();
     document.getElementById('eDate').value = todayISO();
     document.getElementById('attDate').value = todayISO();
